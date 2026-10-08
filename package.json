@@ -1,0 +1,50 @@
+{
+  "name": "@rarogcmex/pi-tokenplan-intern-ai",
+  "version": "0.1.0",
+  "description": "书生·端砚 TokenPlan (Intern InkStone) provider for pi — 10 chat models over OpenAI-compatible /v1/chat/completions, 墨点 (ink-dot) pricing, forced-thinker handling, live /v1/models overlay, and an error layer that separates the gateway's two 429s (cluster rate limit vs exhausted 墨点).",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RarogCmex/pi-tokenplan-intern-ai.git"
+  },
+  "bugs": {
+    "url": "https://github.com/RarogCmex/pi-tokenplan-intern-ai/issues"
+  },
+  "homepage": "https://github.com/RarogCmex/pi-tokenplan-intern-ai#readme",
+  "keywords": [
+    "pi-package",
+    "pi",
+    "pi-coding-agent",
+    "tokenplan",
+    "intern-inkstone",
+    "internlm",
+    "shanghai-ai-lab",
+    "openai-compat"
+  ],
+  "scripts": {
+    "test": "node --test --import ./test/no-network.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "check": "npm run typecheck && npm test",
+    "live": "node live/check.ts"
+  },
+  "pi": {
+    "extensions": [
+      "./index.ts"
+    ]
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
+  },
+  "peerDependenciesMeta": {
+    "@earendil-works/pi-coding-agent": {
+      "optional": true
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

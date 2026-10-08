@@ -1,0 +1,132 @@
+/**
+ * 书生·端砚 TokenPlan (Intern InkStone) provider for pi.
+ *
+ * Registers `tokenplan-intern-ai`: ten chat models behind Shanghai AI
+ * Laboratory's Token Plan gateway, priced in 墨点 (ink dots) rather than any fiat
+ * currency, with no thinking control of any kind, a live `/v1/models` overlay that
+ * reads the gateway's OpenRouter-style listing, and an error layer that separates
+ * the two conditions this gateway reports as HTTP 429.
+ *
+ * Built and measured on pi 1.1.0 / pi-ai 1.1.0 (2026-10-08).
+ *
+ * pi 1.1.0 boundaries: `message_end` rewrites the error bubble, and `turn_end`
+ * appends a persistent `custom_message` in the TUI only. There is deliberately
+ * **no** `before_provider_request` hook — see the comment where it would be.
+ */
+
+// NOTE on this import: pi's extension loader aliases the bare
+// "@earendil-works/pi-ai" specifier to pi-ai's compat entrypoint, a strict
+// superset of the core one that re-exports `openAICompletionsApi`. Subpaths
+// other than /compat, /oauth and /providers/all are NOT aliased. tsconfig.json
+// mirrors the loader's alias so `npm run typecheck` sees what pi sees, and
+// test/no-network.ts mirrors it for `node --test`. This is the only
+// pi-runtime-only import in the package; everything else lives in modules plain
+// Node can load, which is what makes them testable offline.
+import { openAICompletionsApi } from "@earendil-works/pi-ai";
+import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { clarifyErrorMessage, shouldClarify } from "./errors.ts";
+import { PROVIDER_ID, resolveBaseUrl } from "./models.ts";
+import { buildTokenPlanProvider } from "./provider.ts";
+
+export default function (pi: ExtensionAPI) {
+  const baseUrl = resolveBaseUrl();
+
+  // One rewrite, applied to this provider's error stops only. The dispatch order
+  // inside clarifyErrorMessage is the design: overflow first (compaction is the
+  // only recovery that saves the session), then the exhausted-墨点 429 (which has
+  // to become non-retryable — measured, pi retries it as-is), then everything
+  // that only needs explaining.
+  pi.on("message_end", (event) => {
+    const message = event.message;
+    if (message.role !== "assistant") return;
+    if (!shouldClarify(message)) return;
+    const modelId = (message as { model?: string }).model;
+    const errorMessage = clarifyErrorMessage(message.errorMessage ?? "", modelId, baseUrl);
+    if (!errorMessage) return;
+    return { message: { ...message, errorMessage } };
+  });
+
+  // The two states a user has to act on — an empty 墨点 balance and a rejected
+  // key — get a persistent entry in the TUI, because the rewritten error bubble
+  // scrolls away and the console link with it. Guarded three ways (error outcome,
+  // this provider, and the two cases) and deduped by customType so re-emits do
+  // not stack.
+  //
+  // `ctx.hasUI` is load-bearing: an entry appended *after* the errored assistant
+  // message makes `pi -p` print nothing at all, so print mode keeps only the
+  // rewritten bubble.
+  pi.on("turn_end", (event, ctx) => {
+    if (!ctx.hasUI) return;
+    if (event.outcome !== "error") return;
+    const msg = event.message as unknown as {
+      role: string;
+      stopReason?: string;
+      provider?: string;
+      errorMessage?: string;
+      model?: string;
+    };
+    if (!shouldClarify(msg)) return;
+    const raw = msg.errorMessage ?? "";
+    // Only the two "go do something in the console" cases are worth a permanent
+    // entry; a throttle is transient and a routing mistake is already explained
+    // in the bubble.
+    const kind = raw.includes("quota_exceeded")
+      ? "quota"
+      : /invalid_api_key|api_key_disabled|user_disabled|whitelist_required/.test(raw)
+        ? "auth"
+        : null;
+    if (!kind) return;
+    const customType = `${PROVIDER_ID}-${kind}-help`;
+    if (event.entries.some((e) => (e as { customType?: string }).customType === customType)) return;
+    const content =
+      kind === "quota"
+        ? `TokenPlan (书生·端砚): the 墨点 balance is empty — HTTP 429 \`quota_exceeded\`, which is not a ` +
+          "rate limit and does not clear by retrying. There is no balance API a model key can call, so " +
+          "the console is the only place to see it: https://discovery.intern-ai.org.cn/token-plan/home " +
+          "(个人中心 → 墨点余额 / 用量查询). Grants are monthly during the beta, and the three 限时免费 models " +
+          "(intern-s2, Agents-A1, Atria-Dawn-Preview — 0 墨点 as of 2026-10-08) keep working meanwhile."
+        : `TokenPlan (书生·端砚): the API key was rejected. Keys are created in the console, shown in full ` +
+          "once, expire, and can be revoked there: https://discovery.intern-ai.org.cn/token-plan/home " +
+          `(个人中心 → TokenPlan → API Key). Then run \`/login ${PROVIDER_ID}\` or set ` +
+          "`TOKENPLAN_INTERN_AI_API_KEY` / `TOKENPLAN_API_KEY`. An empty balance is a different error " +
+          "(429 `quota_exceeded`), so this is a credential problem, not a billing one.";
+    return {
+      entries: [
+        ...event.entries,
+        {
+          type: "custom_message",
+          customType,
+          content,
+          display: true,
+        },
+      ],
+    };
+  });
+
+  // No `before_provider_request` hook, and that is a measured result rather than
+  // an omission. Every payload shape pi 1.1.0 produces for this provider was
+  // probed against the live gateway on 2026-10-08 and accepted:
+  //
+  //   user turn as a parts array          200 (Sarvam's gateway 400s on this)
+  //   tool result with `content: ""`      200 (the shape that killed whole
+  //                                          sessions on two other gateways)
+  //   tool result with no `name`          200, and a user turn directly after
+  //                                          a tool result is fine too
+  //   assistant replay carrying
+  //     `reasoning_content`               200
+  //   image part with no `detail`         200 and the image was *seen* — the
+  //                                          docs call `image_url.detail`
+  //                                          required, measurement says it is not
+  //   `store`, `service_tier`              accepted and ignored (both are now
+  //                                          suppressed via compat flags anyway)
+  //   reasoning/thinking parameters       accepted and ignored — so there is
+  //                                          nothing to strip, and `reasoning:
+  //                                          false` in the catalog means pi does
+  //                                          not send them at all
+  //
+  // The one shape the gateway *does* reject is `role: "developer"` (HTTP 422),
+  // and that is fixed where it belongs — `compat.supportsDeveloperRole: false` —
+  // rather than by rewriting payloads after pi built them.
+
+  pi.registerProvider(buildTokenPlanProvider(openAICompletionsApi(), baseUrl));
+}
