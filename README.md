@@ -1,0 +1,444 @@
+# pi-tokenplan-intern-ai
+
+书生·端砚 **TokenPlan** (Intern InkStone, Shanghai AI Laboratory) as a first-class
+provider for [pi](https://pi.dev).
+
+Ten chat models behind one OpenAI-compatible gateway, billed in **墨点 (ink
+dots)** rather than any fiat currency, with **no thinking control at all**, and an
+error layer that separates the two very different conditions this gateway reports
+as HTTP 429.
+
+```
+provider id   tokenplan-intern-ai
+base URL      https://discovery-api.intern-ai.org.cn/v1     (OpenAI-compatible)
+api key       TOKENPLAN_INTERN_AI_API_KEY  or  TOKENPLAN_API_KEY  or  /login
+surface       POST /v1/chat/completions                      (the only one registered)
+models        10, three of them 0 墨点 as of 2026-10-08
+built against pi 1.1.0 / pi-ai 1.1.0, Node v26.10.0
+```
+
+Not to be confused with the other things called "Token Plan": Alibaba Bailian,
+Tencent TokenHub and qianwenai all sell products under that name, with different
+base URLs, key formats and error codes. pi itself ships `qwen-token-plan`. Hence
+the deliberately long provider id, and the platform's own OpenClaw guide making
+the same choice (`tokenplan-intern`).
+
+## Install
+
+```bash
+pi install /path/to/pi-tokenplan-intern-ai     # or: git+https://github.com/RarogCmex/pi-tokenplan-intern-ai
+/login tokenplan-intern-ai                     # or export TOKENPLAN_API_KEY=sk-…
+pi --list-models | grep tokenplan
+```
+
+`/login` validates the key before saving it, using `GET /v1/models` — a call the
+platform documents as free (调用该接口不扣减墨点额度) and which was measured
+returning 200 with a key and 401 without one. So a dead key is caught at zero
+cost, and an *unreachable* gateway produces a "saved unverified" warning rather
+than a rejection: a hiccup must not make a good key look bad.
+
+Keys are created in the console (个人中心 → TokenPlan → API Key) and shown in full
+once. Up to 10 per account, **all sharing one 墨点 balance and one merged RPM/TPM
+budget** — a second key adds isolation, not throughput.
+
+## Models
+
+Windows are what the gateway enforces, not what a document claims; see
+`catalog.ts` for the per-entry provenance and the three places where measurement
+overruled a source. Prices are **墨点 per million tokens**, three rates each
+(cache-hit input / cache-miss input / output), copied from the platform's own
+price table on 2026-10-08.
+
+| id | name | window | max_tokens | input | 墨点 hit/miss/out | Responses | Anthropic |
+|---|---|---:|---:|---|---:|:--:|:--:|
+| `intern-s2` | 书生-S2 | 262 144 | 16 384 | text, image | **0 / 0 / 0** 限时免费 | — | ✔ |
+| `Agents-A1` | Agents-A1 | 262 144 | 16 384 | text, image | **0 / 0 / 0** 限时免费 | — | ✔ |
+| `Atria-Dawn-Preview` | Atria-Dawn-Preview | 196 608 † | 16 384 | text | **0 / 0 / 0** 限时免费 | ✔ | ✔ |
+| `deepseek-v4-flash-0731` | DeepSeek-V4-Flash-0731 | 1 048 576 | 16 384 | text | 0.02 / 1 / 4 | ✔ | ✔ |
+| `deepseek-v4-flash-vision` | DeepSeek-V4-Flash-Vision | 1 048 576 | 16 384 | text, image | 0.02 / 1 / 4 | ✔ | ✔ |
+| `deepseek-v4-pro-0813` | DeepSeek-V4-Pro-0813 | 1 048 576 | 16 384 | text ‡ | 0.15 / 4.5 / 13.5 | ✔ | ✔ |
+| `glm-5.3` | GLM-5.3 | 1 048 576 | 16 384 | text | 2 / 8 / 28 | ✔ | ✔ |
+| `kimi-k2.6` | Kimi-K2.6 | 262 144 | 16 384 | text, image | 1.1 / 6.5 / 27 | ✔ | ✔ |
+| `minimax-m3` | MiniMax-M3 | 1 048 576 | 16 384 | text | 0.42 / 2.1 / 8.4 | ✔ | ✔ |
+| `qwen3.8-27b` | Qwen3.8-27B | 262 144 | 16 384 | text, image | 0.1 / 0.8 / 2.7 | — | ✔ |
+
+† measured, not documented: the listing claims 524 288 and the docs 262 144, but
+`max_tokens: 262144` is **rejected** for this model (with a 404 — see below) while
+196 608 is accepted. Published value = highest measured-accepted.
+‡ the docs claim image input for `deepseek-v4-pro-0813`; the listing does not, and
+the model settled it — see "Silent failures" below.
+
+`Responses` / `Anthropic` columns are what the platform documents for the model.
+Neither column is served by this plugin (see Surfaces).
+
+The catalog is the baseline; `GET /v1/models` is layered on top at refresh time,
+**additively and for unknown ids only**, so a model the platform adds during the
+beta appears without a plugin release, while a listing error cannot overwrite a
+measured value. The overlay reads the gateway's OpenRouter-style listing
+(`schema_version: "2.4"`) and takes each unknown model's window and modalities
+from it. A failed, unauthenticated or empty listing leaves the baseline
+untouched — the picker never empties because the gateway had a bad minute.
+
+### Why `max_tokens` is 16 384 and not the model's ceiling
+
+The gateway enforces two limits, both measured on 2026-10-08:
+
+1. `max_tokens ≤ contextWindow` — its own check. At `window + 1` all ten models
+   answer `400 "max output tokens exceed the model's context limit"`.
+2. `prompt + max_tokens ≤ contextWindow` — the *upstream's* check, in the
+   upstream's words (measured on qwen3.8-27b: `"This model's maximum context
+   length is 262144 tokens. However, you requested 262144 output tokens and your
+   prompt contains 317 characters…"`).
+
+pi sends `max_tokens = model.maxTokens` and compacts at `contextWindow −
+reserveTokens` (default 16 384). Publishing 16 384 makes the two agree exactly at
+the compaction boundary; publishing the real ceiling would make pi's own requests
+fail upstream as soon as the prompt carried a token.
+
+16 384 is also enough room for the reasoning these models do — see below.
+
+## There is no thinking control, and that is measured
+
+`api-reference/01-overview.md`: 不支持通过请求参数开启、关闭或调整模型思考强度 — the
+thinking level cannot be enabled, disabled or adjusted by request parameter. The
+Responses and Anthropic pages repeat it, naming `reasoning`, `reasoning.effort`,
+`thinking`, `thinking.budget_tokens` and `output_config.effort`, and add 请不要传入
+这类参数 ("do not send them").
+
+Probed 2026-10-08 on `intern-s2`: **all five spellings return HTTP 200 and are
+ignored.** Each one burned the entire 8-token budget on `reasoning_content` and
+returned no answer. So:
+
+- `reasoning: false` on every model. pi then offers no thinking levels — a control
+  that does nothing is a lie in the picker — and emits no reasoning parameter.
+- pi still *shows* the reasoning: pi-ai's completions adapter parses
+  `reasoning_content` into thinking blocks regardless of `model.reasoning`
+  (`dist/api/openai-completions.js:400-424` streaming, `:1005-1010` on replay,
+  verified in pi-ai 1.1.0).
+- `test/wire-format.test.ts` asserts the stronger property: for **all ten models ×
+  all seven thinking states**, the request bytes are identical and contain none of
+  18 forbidden fields. This matters because the gateway's silence is total — a
+  forbidden field produces no error, no log line and no symptom.
+
+The practical consequence for users: these models think first, and reasoning shares
+`max_tokens`. A turn capped at 64 tokens returns an empty answer with
+`finish_reason: length` (measured, `live/check.ts` E). That is not a bug in the
+plugin and cannot be turned off; it is why the catalog publishes 16 384.
+
+## Currency: 墨点 has no exchange rate, so pi gets zeros
+
+The platform bills in 墨点 and publishes three rates per model in 墨点/M tokens,
+with the formula
+
+```
+墨点 = cacheHit/1e6 × P_hit + cacheMiss/1e6 × P_miss + output/1e6 × P_out
+```
+
+It publishes **no 墨点→CNY or 墨点→USD rate anywhere.** Third-party blogs guess
+(1 墨点 ≈ 20 M tokens, or ≈ 50 M tokens, on different pages) and cite nothing, so
+neither number is usable. pi's `ModelCost` is USD per million tokens, and handing
+it the 墨点 figures would print "$28.00 per M output" for GLM-5.3 — not a
+conversion, a fabrication. So:
+
+- pi gets `cost: {input: 0, output: 0, cacheRead: 0, cacheWrite: 0}` and reports
+  $0.00, which reads as "this plugin does not know the price".
+- The 墨点 rates live in `catalog.ts`, are printed above, and are what
+  `live/check.ts` ledgers in — the unit the account is actually denominated in.
+- An operator who has a rate they trust can set `TOKENPLAN_INK_PER_USD=0.25`;
+  `toCost()` then converts, keeping cache-hit and cache-miss apart. There is
+  deliberately no default.
+- `cacheWrite` is 0 because no cache-write rate is published.
+
+**No balance API exists for a model key.** Measured: the console's
+`/api/tokenplan/v1/{credits/balance,usage/summary,models}` answer
+`401 {"msgCode":"A0211","msg":"user token expired"}` to the `sk-` key — they want
+an SSO session. So the plugin cannot self-report spend; the console (个人中心 →
+墨点余额 / 用量查询) is the only view, which is exactly what the quota error says.
+
+Cache accounting does work: pi-ai maps the gateway's
+`prompt_tokens_details.cached_tokens` onto `usage.cacheRead`
+(`dist/api/openai-completions.js:1165`). Measured, the chat route reported
+`cached_tokens: 0` for two identical prompts back to back, while the Responses
+route reported 17 on a first call — caching is implicit and upstream-dependent.
+`promptCache` is therefore **not declared**: declaring it makes pi send extra
+cache-warming requests, which are billed.
+
+## Surfaces — what is used, what exists, what is absent
+
+The gateway serves exactly four paths. Each row carries its own date and source,
+because "we didn't look" and "we looked and it isn't there" are different claims.
+
+| surface | state | evidence |
+|---|---|---|
+| `POST /v1/chat/completions` | **in use** — the only registered surface | measured 2026-10-08: streaming, tools, images, usage, `finish_reason`, `[DONE]` |
+| `GET /v1/models` (+ `GET /v1/models/{id}`) | **in use** for discovery and key validation | measured 2026-10-08; documented free. The per-id GET returns a byte-identical entry |
+| `POST /v1/responses` | **exists, verified working, deliberately not registered** | measured 2026-10-08 on Atria-Dawn-Preview: 200, `output` carrying a `reasoning` item and an `output_text` item, `usage.output_tokens_details.reasoning_tokens: 12`. Not registered because Chat Completions already covers all ten models including tools; Responses is documented stateless (`previous_response_id` → 404), so it would add a second way to fail without adding a capability. It also has an undocumented floor: `max_output_tokens` must be ≥ 16 (measured 400) |
+| `POST /v1/messages` | **exists, verified working, deliberately not registered** | measured 2026-10-08 on intern-s2 with `x-api-key` + `anthropic-version`: 200, native `thinking` content blocks, `stop_reason`, cache token fields. pi has an Anthropic adapter, so this is a real option — but registering a second provider id for the same key and models buys nothing today and doubles the error surface |
+| `/v1/completions`, `/v1/embeddings`, `/v1/images/generations`, `/v1/audio/{transcriptions,speech}`, `/v1/rerank`, `/v1/files`, `/v1/batches`, `/v1/key`, `/v1/credits`, `/v1/pricing` | **checked and absent** as of 2026-10-08 | each answers the gateway's route-absent shape: 19 bytes of `text/plain` `404 page not found`, no JSON envelope. There are no non-chat modalities to leave out — the gateway has none |
+| `/api/v1/…`, `/v1/v1/…`, `/`, `/health`, `/version` | **checked and absent** as of 2026-10-08 | same 19-byte 404. One blog claims the OpenAI base is `…/v1/v1`; measured false |
+| `?page=`, `?limit=`, `?category=` on the listing | **checked, ignored** as of 2026-10-08 | identical 10 570-byte body for all three; there is no pagination to handle |
+| streaming error injection on Chat Completions | **documented, not investigated** | the docs say TokenPlan neither rewrites in-stream errors nor injects `data: [DONE]` on this surface, leaving both to the upstream model. Measured for intern-s2 only: `[DONE]` and `usage` both arrive. What the other nine upstreams do at failure time was not probed |
+| image/audio *output*, embeddings, batch | **not investigated** | not the goal of a coding-agent provider plugin, and no route exists to investigate |
+
+## Silent failures this plugin exists to prevent
+
+Three things on this gateway return HTTP 200 while doing nothing. None of them is
+visible in a status code, which is why each is pinned by a test.
+
+1. **Thinking parameters are accepted and ignored.** See above. `test/wire-format.test.ts`
+   proves none of them reaches the wire.
+2. **An image sent to a text-only model is dropped, not rejected.** Measured on
+   `deepseek-v4-pro-0813` (2026-10-08, 0.007452 墨点): HTTP 200, 512 output tokens,
+   and the reasoning says *"attachment omitted, model does not accept multimodal
+   input. We cannot see ima…"*. The platform's own model table claims 文本、图像 for
+   that id, so the docs would have produced a catalog entry that lies. Two controls
+   make this a finding rather than a broken probe: the same PNG was described
+   correctly ("Red") by `intern-s2` and by `deepseek-v4-flash-vision`. Through pi
+   this cannot happen at all — the adapter replaces an image part with a text
+   placeholder for a model whose catalog entry has no image input, which
+   `test/wire-format.test.ts` asserts for all ten models.
+3. **`404 model_not_available` does not only mean "no such model".** Measured on
+   `Atria-Dawn-Preview`: four consecutive 404s while the model stayed listed in
+   `GET /v1/models` and answered 200 on both chat and Responses minutes before and
+   after. On that same model, an over-cap `max_tokens` also produces this 404
+   instead of a 400. The rewrite therefore names all three possibilities (typo,
+   entitlement, transient channel) instead of asserting one.
+
+Two more that are loud but misleading:
+
+- **A 429 whose `error.type` is `invalid_request_error`.** The measured cluster
+  throttle arrives as `429 {"code":"upstream_request_rejected","message":"Cluster
+  RPM rate limit exceeded.","type":"invalid_request_error"}`. Anything keying on
+  `type` would treat a transient throttle as a permanent client error. It is also
+  a *cluster* limit, so it can arrive well below the account's own RPM and is not
+  necessarily caused by this session.
+- **`422 {"code":"upstream_request_rejected","message":"Unprocessable Entity"}`** —
+  the upstream's actual explanation is not relayed. The measured cause was a
+  `developer`-role message; the fix is `compat.supportsDeveloperRole: false`, not
+  a payload rewrite. HTTP 422 is not in the platform's documented status table,
+  and `upstream_request_rejected` is not in its error-code table, so the documented
+  tables are incomplete — treat them as a floor, not a ceiling.
+
+## Error layer
+
+pi flattens a rejection to `<status>: <inner error json>`. Two consequences, both
+measured:
+
+- The gateway's top-level **`request_id` is dropped** by the SDK's error unwrap,
+  while the inner `trace_id` survives. The platform's support process asks for
+  `request_id`, so every rewrite quotes the `trace_id` that *is* still available
+  and says which one support wants.
+- A non-JSON body arrives differently: `404 404 page not found` for a route that
+  does not exist (the classic wrong-base-URL mistake — the OpenAI-compatible base
+  ends in `/v1`, the Anthropic one does not), and `405 status code (no body)` for a
+  method the route does not allow. Both are rewritten into something that names the
+  four real paths.
+
+The rewrites, in dispatch order:
+
+| condition | what pi does by default | what the rewrite does |
+|---|---|---|
+| `400 "estimated input tokens exceed the model's context limit"` | **not** recognised as overflow (measured) → the session dies | prefixed `context_length_exceeded:` so pi compacts and retries |
+| `400 "This model's maximum context length is N tokens…"` (upstream wording) | already recognised (measured) | left alone |
+| `429 quota_exceeded` | **retryable** (measured) → pi hammers an empty balance | non-retryable, names the console, offers the 0-墨点 models |
+| `429` cluster/account rate limit | retryable (measured, correctly) | stays retryable, explains that no `x-ratelimit-*` or `Retry-After` exists to read |
+| `400 "max output tokens exceed the model's context limit"` | not overflow (correct) | explained as a cap/reserve misconfiguration — compaction cannot fix it |
+| `401 invalid_api_key`, `403 api_key_disabled / user_disabled / whitelist_required` | non-retryable, opaque | actionable: console, `/login`, env vars, and the distinction from quota |
+| `404 model_not_available` | non-retryable, opaque | names the three causes, including the transient one |
+| `404`/`405` with no envelope | opaque | names the four real paths and the `/v1` rule |
+| `upstream_request_rejected` with only an HTTP reason phrase | opaque | says the upstream's reason was not relayed, and what the one measured cause was |
+
+Why the quota rewrite has to *say* "quota exceeded" with a space: pi's
+non-retryable pattern list contains that literal phrase
+(`pi-ai/dist/utils/retry.js:4-22`), the gateway's code is `quota_exceeded` with an
+underscore, and `429` is on the retryable list — so the underscored code falls
+through to "retry". Non-retryable is checked first, so adding the space-separated
+phrase is sufficient. The same list is why the throttle rewrite must never contain
+it.
+
+Every rewrite is idempotent, guarded on this gateway's own codes and wordings (a
+different provider's identical-looking message is untouched — asserted against
+another gateway's recorded body), and asserted against pi's **real**
+`isContextOverflow` / `isRetryableAssistantError`, before and after.
+
+## What is verified, and how
+
+Statement of the tool, per the house convention: **typecheck with `tsc`
+7.1.0-dev.20260823.1 against pi 1.1.0 types; the offline suite (`node --test
+--import ./test/no-network.ts`) green; the live harness (`node live/check.ts`)
+run against the real gateway on 2026-10-08 with all checks passing; and the
+extension loaded in a real pi process.** No claim is made about any other pi
+version.
+
+Recon and probes, 2026-10-08, one account, one key:
+
+| | |
+|---|---|
+| calls made | 113 (96 recon + 17 live-harness) |
+| accepted (2xx) | 64 |
+| rejected before inference | 49 |
+| **total spend** | **0.019310 墨点** (≈0.19% of a 10-墨点 grant) |
+| per model | glm-5.3 0.008832 · deepseek-v4-pro-0813 0.008685 · deepseek-v4-flash-vision 0.000655 · minimax-m3 0.000447 · kimi-k2.6 0.000300 · qwen3.8-27b 0.000271 · deepseek-v4-flash-0731 0.000120 · intern-s2 / Agents-A1 / Atria-Dawn-Preview 0.000000 |
+| evidence | `research/probes/ledger-2026-10-08.json`, `research/probes/live-ledger-2026-10-08.json` |
+| raw bodies | `research/probes/2026-10-08-*.json` (listing + all ten per-model GETs) |
+| platform docs | `research/tokenplan-doc/` — 19 markdown files mirrored from the CDN URLs hardcoded in the console SPA bundle |
+| recon notes | `research/RECON-2026-10-08.md` |
+
+Everything the plugin claims about the gateway is either in that ledger or in the
+mirrored docs, and every error body the tests use was **generated from the ledger**
+(`research/extract-fixtures.mjs` → `test/fixtures.ts`), so no fixture is a
+hand-written approximation. Bodies that could not be observed without emptying the
+account are in a separate, clearly labelled section of that file.
+
+Live checks (`npm run live`), all passing on 2026-10-08:
+
+```
+A  GET /v1/models accepts the key and still covers the catalog        (free)
+B  the key-validity oracle: impossible id → 404, bad key → 401        (free)
+C  max_tokens above the window is refused, and is not called overflow (free)
+D  an over-window prompt is refused, and the rewrite is what makes pi
+   compact — with the control showing pi does not recognise it raw     (free)
+E  a real streaming turn through pi's adapter on a 0-墨点 model         (0 墨点)
+F  a tool round-trip: stopReason toolUse, real JSON arguments          (0 墨点)
+G  quota_exceeded classification, against the documented body — not
+   verifiable live without emptying the account                        (no call)
+H  a bad key becomes a readable, non-retryable sentence               (free)
+I  the cheapest paid model answers, and the 墨点 math matches          (0.000136 墨点)
+   → skipped unless LIVE_ALLOW_PAID=1
+```
+
+Cost bounds in the harness, all client-side, because no rejection is guaranteed:
+`max_tokens` ≤ `LIVE_MAX_TOKENS` (64; 512 for the tool check, because a forced
+thinker needs room to finish reasoning first), an output-character ceiling that
+aborts the stream (`LIVE_MAX_CHARS`, 4000), a wall clock (`LIVE_TIMEOUT_MS`,
+90 s), `maxRetries: 0` so a probe cannot silently double, and a cumulative 墨点
+budget (`LIVE_INK_BUDGET`, 0.05) computed from the published rates that stops the
+whole run. Generation is confined to the three 0-墨点 models unless
+`LIVE_ALLOW_PAID=1`.
+
+### Verified in a real pi process
+
+Recorded 2026-10-08 on pi 1.1.0, installed with `pi install <this directory>` into
+an isolated `PI_CODING_AGENT_DIR=/tmp/pi-tp` (the real `~/.pi/agent/auth.json`
+sha256 was compared before and after: unchanged). All calls on 0-墨点 models.
+
+- **`pi --list-models`** lists all ten under `tokenplan-intern-ai/…`, with
+  `context` 262.1K / 196.6K / 1.0M as catalogued, `max-out` 16.4K, `thinking` **no**
+  for every model, and `images` yes for exactly the five image-capable ids.
+- **`pi -p --model tokenplan-intern-ai/intern-s2 "Reply with exactly: ok"`**
+  answered `ok` in 9.2 s. In `--mode json` the assistant message carries
+  `content: [thinking, text]` with `thinkingSignature: "reasoning_content"`,
+  `stopReason: stop`, `usage.input: 3104 / output: 32`, and `cost` all zeros — so
+  the reasoning is visible to the user even though `reasoning: false`, and the
+  currency policy shows up as the intended "$0.00, unknown price".
+- **A tool-using agent turn completed**: asked to read a file with the `read`
+  tool, the model called it and reported the exact contents.
+- **The error path in print mode** printed the full rewritten auth sentence —
+  including the console link, the `/login` instruction and the `trace_id` — and
+  `pi -p` still printed it. (A `turn_end` entry appended after an errored
+  assistant message makes `pi -p` print *nothing at all*, which is why the
+  persistent helper is gated on `ctx.hasUI`; that gate is asserted in
+  `test/entry.test.ts`.)
+- **Without a key, the provider is invisible**: the same install in the same
+  isolated dir listed **zero** `tokenplan-intern-ai` models until a key was in the
+  environment. pi hides unauthenticated providers, so "the plugin didn't load" and
+  "no key configured" look identical from the outside.
+- One pi behaviour worth knowing, not fixable here: `--model
+  tokenplan-intern-ai/intern-s2:high` is **accepted silently** and changes
+  nothing. There is no thinking control to set, and pi does not refuse the suffix.
+
+### Not verified
+
+- `429 quota_exceeded` and its `Retry-After` behaviour — needs an empty balance.
+- The other nine models' over-window *prompt* wording (only intern-s2's gateway-level
+  one and qwen3.8-27b's upstream-level one were measured). Both are handled; a
+  third wording would not be.
+- Actual RPM/TPM numbers. The listing's `capacity` rows (2 000–30 000 requests/min,
+  ~5·10⁹ prompt tokens/min) are server-side headroom, not the user's budget: the
+  docs put those in the console, and the measured cluster 429 arrived after four
+  calls in ~30 s.
+- Cache behaviour beyond the two `cached_tokens` observations above.
+- `structured_outputs` / `response_format`: advertised in the listing, never probed.
+- Image input on `kimi-k2.6` and `qwen3.8-27b` (claimed by both listing and docs;
+  not probed, since two models already proved the mechanism and a third would only
+  spend 墨点).
+
+## Non-goals for 0.1.0
+
+Each of these is a decision with a reason, not an oversight:
+
+- **No entitlement filtering (`filterModels`).** The listing is key-scoped, so a
+  key without a model would see it in the picker and get a 404. Not implemented
+  because the measured key sees all ten, and because a filter driven by a listing
+  that can transiently disagree with the chat route (measured: the Atria 404
+  window) risks hiding models that work. If a real key with partial entitlement
+  shows up, the modelverse grant-cache pattern is the way to add it.
+- **No `before_provider_request` payload hook.** Every shape pi 1.1.0 produces was
+  probed and accepted: user turns as parts arrays, blank tool results (pi replaces
+  them with `(no tool output)` anyway), tool results without `name`, a user turn
+  directly after a tool result, replayed assistant messages carrying
+  `reasoning_content`, and image parts **without** `detail` — which the docs call
+  required and measurement says is not. `test/entry.test.ts` asserts the hook is
+  absent, so adding one has to be a deliberate act.
+- **No Responses or Anthropic registration** (see Surfaces).
+- **No cache declaration, no transport layer, no key pool, no i18n, no persisted
+  stores.** One key, one surface, one shared balance — a pool would add nothing
+  (RPM/TPM are merged per account) and a transport layer has no failure to fix yet.
+- **No CI, no npm publication.** This repo is a local install for now.
+
+## Development
+
+```bash
+node scripts/link-pi.mjs      # link the global pi's own packages into node_modules (not committed)
+npm run typecheck             # tsc -p tsconfig.json
+npm test                      # node --test --import ./test/no-network.ts
+npm run check                 # both
+npm run live                  # live/check.ts against the real gateway (needs a key)
+```
+
+`scripts/link-pi.mjs` finds the global pi install and symlinks
+`@earendil-works/pi-coding-agent`, `@earendil-works/pi-ai` and `@types/node`.
+`node_modules/` is machine-specific and gitignored. `tsconfig.json` mirrors pi's
+loader alias for the bare `@earendil-works/pi-ai` specifier, and
+`test/no-network.ts` mirrors it for `node --test` **and** replaces `globalThis.fetch`
+with a thrower, so "offline tests" is a property of the suite rather than a claim
+about it.
+
+Layout, and the rule that makes it testable — everything except `index.ts` loads
+under plain Node:
+
+```
+index.ts      the only pi-runtime-coupled file: two hooks + registerProvider
+provider.ts   createProvider assembly, /login with a free validation call, checkKey
+catalog.ts    pure data: ids, windows, 墨点 rates, surfaces, provenance
+models.ts     catalog → pi Model: currency policy, compat flags, unknown-model defaults
+discovery.ts  the live overlay: parses the OpenRouter-style listing, never throws
+errors.ts     the rewrites, keyed on this gateway's own codes and wordings
+test/         offline suite + fixtures generated from recorded bodies
+live/check.ts the bounded live harness, with its own ledger
+research/     evidence: docs mirror, probe ledgers, recon notes, the probe harness
+```
+
+Two host notes, because the ground moves: `pi` in PATH resolved to the **nvm**
+prefix (1.1.0) while `~/.local` held **1.0.4** during this build — always print
+which prefix resolved before believing a green run. And pi 1.1.0 bundles
+`@types/node` 26.6.4, where `assert.ok(cond, maybeString)` no longer typechecks;
+the suite avoids that shape.
+
+## Sources
+
+- Platform docs, mirrored in `research/tokenplan-doc/` (fetched 2026-10-08 from
+  `https://cdn-static.openxlab.org.cn/magic-maker/action-static/tokenplan-doc/…`;
+  the URLs are hardcoded in the console SPA bundle at
+  `https://discovery.intern-ai.org.cn/token-plan-static/`). The Docusaurus help
+  site answers 200 for every path including `/docs/llms.txt`, so its sitemap was
+  the way in — and it covers the workbench, not this API.
+- 书生·端砚 announcement (Shanghai AI Lab, 2026-09-13): beta terms, monthly free
+  tokens, contact `tokenplan@pjlab.org.cn`.
+- pi-ai 1.1.0 `dist/api/openai-completions.js`, `dist/utils/retry.js`,
+  `dist/utils/overflow.js`, `dist/models.d.ts`; pi-coding-agent 1.1.0
+  `dist/core/settings-manager.js`.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
