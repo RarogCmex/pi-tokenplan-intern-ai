@@ -1,0 +1,3113 @@
+[
+ {
+  "name": "liveness intern-s2",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 200,
+  "ms": 21553,
+  "billed": true,
+  "input": 15,
+  "output": 8,
+  "ink": 0,
+  "request_id": "req_ea3cef60-f216-4a74-90f0-2fab28b0433a",
+  "note": "finish=length",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": null,
+      "reasoning_content": "Thinking Process:\n\n1.  **",
+      "tool_calls": null
+     },
+     "finish_reason": "length"
+    }
+   ],
+   "created": 1791480417,
+   "id": "130335",
+   "model": "Intern-S2",
+   "object": "chat.completion",
+   "request_id": "req_ea3cef60-f216-4a74-90f0-2fab28b0433a",
+   "usage": {
+    "prompt_tokens": 15,
+    "total_tokens": 23,
+    "completion_tokens": 8,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   }
+  }
+ },
+ {
+  "name": "liveness Agents-A1",
+  "path": "chat/completions",
+  "model": "Agents-A1",
+  "status": 200,
+  "ms": 971,
+  "billed": true,
+  "input": 15,
+  "output": 8,
+  "ink": 0,
+  "request_id": "req_73762885-10f7-4a65-8a14-633e2c1c81dc",
+  "note": "finish=length",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "",
+      "reasoning_content": "Thinking Process:\n\n1.  **",
+      "tool_calls": null
+     },
+     "finish_reason": "length"
+    }
+   ],
+   "created": 1791480438,
+   "id": "49e8f830a1ec4765a631fb448dbe936e",
+   "model": "agents-a1",
+   "object": "chat.completion",
+   "request_id": "req_73762885-10f7-4a65-8a14-633e2c1c81dc",
+   "usage": {
+    "prompt_tokens": 15,
+    "total_tokens": 23,
+    "completion_tokens": 8,
+    "prompt_tokens_details": null,
+    "reasoning_tokens": 8
+   }
+  }
+ },
+ {
+  "name": "liveness Atria-Dawn-Preview",
+  "path": "chat/completions",
+  "model": "Atria-Dawn-Preview",
+  "status": 200,
+  "ms": 43237,
+  "billed": true,
+  "input": 17,
+  "output": 8,
+  "ink": 0,
+  "request_id": "req_36e94128-86d2-4ff2-b361-22e22d51d965",
+  "note": "finish=length",
+  "body": {
+   "choices": [
+    {
+     "finish_reason": "length",
+     "index": 0,
+     "message": {
+      "content": null,
+      "role": "assistant",
+      "reasoning_content": "The user is asking me to reply with"
+     }
+    }
+   ],
+   "created": 1791480471,
+   "id": "chatcmpl-___prefill_addr_198.51.100.7:7100___decode_addr_198.51.100.4:7101_dec80a5758b54c0a9a2570098f4f1b59",
+   "model": "Atria-Dawn-Preview",
+   "object": "chat.completion",
+   "request_id": "req_36e94128-86d2-4ff2-b361-22e22d51d965",
+   "usage": {
+    "completion_tokens": 8,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": null,
+     "audio_tokens": null,
+     "reasoning_tokens": 8,
+     "rejected_prediction_tokens": null
+    },
+    "prompt_tokens": 17,
+    "prompt_tokens_details": null,
+    "total_tokens": 25
+   }
+  }
+ },
+ {
+  "name": "max_tokens=1 intern-s2",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 200,
+  "ms": 13337,
+  "billed": true,
+  "input": 24,
+  "output": 1,
+  "ink": 0,
+  "request_id": "req_09789a61-4895-4440-bf70-d1b33ddb2c68",
+  "note": "finish=length",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": null,
+      "reasoning_content": "Thinking",
+      "tool_calls": null
+     },
+     "finish_reason": "length"
+    }
+   ],
+   "created": 1791480485,
+   "id": "130346",
+   "model": "Intern-S2",
+   "object": "chat.completion",
+   "request_id": "req_09789a61-4895-4440-bf70-d1b33ddb2c68",
+   "usage": {
+    "prompt_tokens": 24,
+    "total_tokens": 25,
+    "completion_tokens": 1,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   }
+  }
+ },
+ {
+  "name": "thinking reasoning_effort intern-s2",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 200,
+  "ms": 3959,
+  "billed": true,
+  "input": 15,
+  "output": 8,
+  "ink": 0,
+  "request_id": "req_65f41123-a06e-495d-b09e-b4de768bfdf1",
+  "note": "finish=length",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": null,
+      "reasoning_content": "Thinking Process:\n\n1.  **",
+      "tool_calls": null
+     },
+     "finish_reason": "length"
+    }
+   ],
+   "created": 1791480578,
+   "id": "94872",
+   "model": "Intern-S2",
+   "object": "chat.completion",
+   "request_id": "req_65f41123-a06e-495d-b09e-b4de768bfdf1",
+   "usage": {
+    "prompt_tokens": 15,
+    "total_tokens": 23,
+    "completion_tokens": 8,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   }
+  }
+ },
+ {
+  "name": "thinking reasoning intern-s2",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 200,
+  "ms": 15546,
+  "billed": true,
+  "input": 15,
+  "output": 8,
+  "ink": 0,
+  "request_id": "req_8c0104ce-d78a-4039-a3a9-e970750a5ef1",
+  "note": "finish=length",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": null,
+      "reasoning_content": "Thinking Process:\n\n1.  **",
+      "tool_calls": null
+     },
+     "finish_reason": "length"
+    }
+   ],
+   "created": 1791480580,
+   "id": "94873",
+   "model": "Intern-S2",
+   "object": "chat.completion",
+   "request_id": "req_8c0104ce-d78a-4039-a3a9-e970750a5ef1",
+   "usage": {
+    "prompt_tokens": 15,
+    "total_tokens": 23,
+    "completion_tokens": 8,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   }
+  }
+ },
+ {
+  "name": "thinking enable_thinking intern-s2",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 200,
+  "ms": 5033,
+  "billed": true,
+  "input": 15,
+  "output": 8,
+  "ink": 0,
+  "request_id": "req_4a87b1b7-522c-4c92-802e-44d034fb4987",
+  "note": "finish=length",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": null,
+      "reasoning_content": "Thinking Process:\n\n1.  **",
+      "tool_calls": null
+     },
+     "finish_reason": "length"
+    }
+   ],
+   "created": 1791480596,
+   "id": "94876",
+   "model": "Intern-S2",
+   "object": "chat.completion",
+   "request_id": "req_4a87b1b7-522c-4c92-802e-44d034fb4987",
+   "usage": {
+    "prompt_tokens": 15,
+    "total_tokens": 23,
+    "completion_tokens": 8,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   }
+  }
+ },
+ {
+  "name": "thinking thinking intern-s2",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 200,
+  "ms": 43081,
+  "billed": true,
+  "input": 15,
+  "output": 8,
+  "ink": 0,
+  "request_id": "req_6525c5cc-5673-4fe2-bf16-9c0e1d835f1b",
+  "note": "finish=length",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": null,
+      "reasoning_content": "Thinking Process:\n\n1.  **",
+      "tool_calls": null
+     },
+     "finish_reason": "length"
+    }
+   ],
+   "created": 1791480600,
+   "id": "151436",
+   "model": "Intern-S2",
+   "object": "chat.completion",
+   "request_id": "req_6525c5cc-5673-4fe2-bf16-9c0e1d835f1b",
+   "usage": {
+    "prompt_tokens": 15,
+    "total_tokens": 23,
+    "completion_tokens": 8,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   }
+  }
+ },
+ {
+  "name": "thinking chat_template_kwargs intern-s2",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 200,
+  "ms": 8572,
+  "billed": true,
+  "input": 15,
+  "output": 8,
+  "ink": 0,
+  "request_id": "req_3449fb29-c2f8-427e-a1e2-a1fb252fc692",
+  "note": "finish=length",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": null,
+      "reasoning_content": "Thinking Process:\n\n1.  **",
+      "tool_calls": null
+     },
+     "finish_reason": "length"
+    }
+   ],
+   "created": 1791480644,
+   "id": "94886",
+   "model": "Intern-S2",
+   "object": "chat.completion",
+   "request_id": "req_3449fb29-c2f8-427e-a1e2-a1fb252fc692",
+   "usage": {
+    "prompt_tokens": 15,
+    "total_tokens": 23,
+    "completion_tokens": 8,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   }
+  }
+ },
+ {
+  "name": "role=developer intern-s2",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 422,
+  "ms": 1641,
+  "billed": false,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "request_id": "req_267c7457-4c57-4637-a0e2-34ee6955487a",
+  "note": "{\"error\":{\"code\":\"upstream_request_rejected\",\"message\":\"Unprocessable Entity\",\"trace_id\":\"ab7c878bc1074a0a89c41d70c9321992\",\"type\":\"invalid_request_error\"},\"request_id\":\"req_267c74",
+  "body": {
+   "error": {
+    "code": "upstream_request_rejected",
+    "message": "Unprocessable Entity",
+    "trace_id": "ab7c878bc1074a0a89c41d70c9321992",
+    "type": "invalid_request_error"
+   },
+   "request_id": "req_267c7457-4c57-4637-a0e2-34ee6955487a"
+  }
+ },
+ {
+  "name": "tools+strict intern-s2",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 200,
+  "ms": 11798,
+  "billed": true,
+  "input": 269,
+  "output": 64,
+  "ink": 0,
+  "request_id": "req_281f41d1-7af6-490b-ac60-26c4638d58c1",
+  "note": "finish=length",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "\n\n<tool_call>\n",
+      "reasoning_content": "The user is asking for the weather in Shanghai and has explicitly asked me to use the tool. I have the get_weather function available which requires a \"city\" parameter. The user has specified \"Shanghai\" as the city, so I have all the required parameters to make the function call.\n",
+      "tool_calls": null
+     },
+     "finish_reason": "length"
+    }
+   ],
+   "created": 1791480761,
+   "id": "94900",
+   "model": "Intern-S2",
+   "object": "chat.completion",
+   "request_id": "req_281f41d1-7af6-490b-ac60-26c4638d58c1",
+   "usage": {
+    "prompt_tokens": 269,
+    "total_tokens": 333,
+    "completion_tokens": 64,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   }
+  }
+ },
+ {
+  "name": "store+service_tier intern-s2",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 200,
+  "ms": 3926,
+  "billed": true,
+  "input": 15,
+  "output": 8,
+  "ink": 0,
+  "request_id": "req_55c1eb94-1990-4600-9a9e-10ff39ef895f",
+  "note": "finish=length",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": null,
+      "reasoning_content": "Thinking Process:\n\n1.  **",
+      "tool_calls": null
+     },
+     "finish_reason": "length"
+    }
+   ],
+   "created": 1791480774,
+   "id": "94904",
+   "model": "Intern-S2",
+   "object": "chat.completion",
+   "request_id": "req_55c1eb94-1990-4600-9a9e-10ff39ef895f",
+   "usage": {
+    "prompt_tokens": 15,
+    "total_tokens": 23,
+    "completion_tokens": 8,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   }
+  }
+ },
+ {
+  "name": "user parts array intern-s2",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 200,
+  "ms": 3214,
+  "billed": true,
+  "input": 15,
+  "output": 8,
+  "ink": 0,
+  "request_id": "req_0236a4af-ec9e-439b-a8bb-0cbeb586737a",
+  "note": "finish=length",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": null,
+      "reasoning_content": "Thinking Process:\n\n1.  **",
+      "tool_calls": null
+     },
+     "finish_reason": "length"
+    }
+   ],
+   "created": 1791480776,
+   "id": "94905",
+   "model": "Intern-S2",
+   "object": "chat.completion",
+   "request_id": "req_0236a4af-ec9e-439b-a8bb-0cbeb586737a",
+   "usage": {
+    "prompt_tokens": 15,
+    "total_tokens": 23,
+    "completion_tokens": 8,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   }
+  }
+ },
+ {
+  "name": "assistant reasoning_content replay intern-s2",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 200,
+  "ms": 23925,
+  "billed": true,
+  "input": 32,
+  "output": 8,
+  "ink": 0,
+  "request_id": "req_0afea261-8d78-42ad-9efc-ff8fb37ffcae",
+  "note": "finish=length",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": null,
+      "reasoning_content": "Thinking Process:\n\n1.  **",
+      "tool_calls": null
+     },
+     "finish_reason": "length"
+    }
+   ],
+   "created": 1791480780,
+   "id": "109084",
+   "model": "Intern-S2",
+   "object": "chat.completion",
+   "request_id": "req_0afea261-8d78-42ad-9efc-ff8fb37ffcae",
+   "usage": {
+    "prompt_tokens": 32,
+    "total_tokens": 40,
+    "completion_tokens": 8,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   }
+  }
+ },
+ {
+  "name": "tool result round trip intern-s2",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 200,
+  "ms": 9875,
+  "billed": true,
+  "input": 326,
+  "output": 31,
+  "ink": 0,
+  "request_id": "req_c5dd468a-4952-461f-9b74-8714405357ca",
+  "note": "finish=stop",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "\n\nok",
+      "reasoning_content": "The user wants me to reply with exactly \"ok\". This is a simple instruction, so I should just respond with that exact word.\n",
+      "tool_calls": null
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "created": 1791480804,
+   "id": "130397",
+   "model": "Intern-S2",
+   "object": "chat.completion",
+   "request_id": "req_c5dd468a-4952-461f-9b74-8714405357ca",
+   "usage": {
+    "prompt_tokens": 326,
+    "total_tokens": 357,
+    "completion_tokens": 31,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   }
+  }
+ },
+ {
+  "name": "BLANK tool result intern-s2",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 200,
+  "ms": 9479,
+  "billed": true,
+  "input": 318,
+  "output": 30,
+  "ink": 0,
+  "request_id": "req_04170725-dff5-41c7-be92-0262d5245472",
+  "note": "finish=stop",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "\n\nok",
+      "reasoning_content": "The user wants me to reply with exactly \"ok\" - nothing else. This is a straightforward instruction that I should follow precisely.\n",
+      "tool_calls": null
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "created": 1791480815,
+   "id": "130400",
+   "model": "Intern-S2",
+   "object": "chat.completion",
+   "request_id": "req_04170725-dff5-41c7-be92-0262d5245472",
+   "usage": {
+    "prompt_tokens": 318,
+    "total_tokens": 348,
+    "completion_tokens": 30,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   }
+  }
+ },
+ {
+  "name": "system role intern-s2",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 200,
+  "ms": 1893,
+  "billed": true,
+  "input": 23,
+  "output": 8,
+  "ink": 0,
+  "request_id": "req_dc5a1a47-c4ea-42dd-baa4-bb2f5cde0151",
+  "note": "finish=length",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": null,
+      "reasoning_content": "Thinking Process:\n\n1.  **",
+      "tool_calls": null
+     },
+     "finish_reason": "length"
+    }
+   ],
+   "created": 1791480824,
+   "id": "130405",
+   "model": "Intern-S2",
+   "object": "chat.completion",
+   "request_id": "req_dc5a1a47-c4ea-42dd-baa4-bb2f5cde0151",
+   "usage": {
+    "prompt_tokens": 23,
+    "total_tokens": 31,
+    "completion_tokens": 8,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   }
+  }
+ },
+ {
+  "name": "stream+include_usage intern-s2",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 200,
+  "ms": 8450,
+  "billed": true,
+  "stream": true,
+  "input": 15,
+  "output": 8,
+  "ink": 0,
+  "deltas": 0,
+  "chars": 0,
+  "sawDone": true,
+  "abortedBy": null,
+  "finish": "length",
+  "firstEvent": "data: {\"id\": \"130442\", \"object\": \"chat.completion.chunk\", \"created\": 1791480987, \"model\": \"Intern-S2\", \"choices\": [{\"index\": 0, \"delta\": {\"role\": \"assistant\", \"reasoning_content\": \"Thinking\"}}], \"usage\": null}",
+  "streamError": null,
+  "request_id": "req_1e3f2efa-e950-4687-ac5d-59b2b46a2beb",
+  "note": "finish=length done=true deltas=0 chars=0 usage=yes",
+  "body": ""
+ },
+ {
+  "name": "stream plain intern-s2",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 200,
+  "ms": 3909,
+  "billed": true,
+  "stream": true,
+  "input": 15,
+  "output": 8,
+  "ink": 0,
+  "deltas": 0,
+  "chars": 0,
+  "sawDone": true,
+  "abortedBy": null,
+  "finish": "length",
+  "firstEvent": "data: {\"id\": \"130443\", \"object\": \"chat.completion.chunk\", \"created\": 1791480995, \"model\": \"Intern-S2\", \"choices\": [{\"index\": 0, \"delta\": {\"role\": \"assistant\", \"reasoning_content\": \"Thinking\"}}], \"usage\": null}",
+  "streamError": null,
+  "request_id": "req_21eb03a2-c4b6-4fdd-b58a-005f39f7772c",
+  "note": "finish=length done=true deltas=0 chars=0 usage=yes",
+  "body": ""
+ },
+ {
+  "name": "messages intern-s2",
+  "path": "messages",
+  "model": "intern-s2",
+  "status": 200,
+  "ms": 990,
+  "billed": true,
+  "input": 15,
+  "output": 8,
+  "ink": 0,
+  "request_id": "req_ec20ed1f-dcb9-4446-ab1f-41fa54bc2ef1",
+  "note": "finish=max_tokens",
+  "body": {
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "Thinking Process:\n\n1.  **"
+    }
+   ],
+   "id": "130444",
+   "model": "Intern-S2",
+   "request_id": "req_ec20ed1f-dcb9-4446-ab1f-41fa54bc2ef1",
+   "role": "assistant",
+   "stop_reason": "max_tokens",
+   "type": "message",
+   "usage": {
+    "input_tokens": 15,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8
+   }
+  }
+ },
+ {
+  "name": "responses Atria-Dawn-Preview",
+  "path": "responses",
+  "model": "Atria-Dawn-Preview",
+  "status": 400,
+  "ms": 269,
+  "billed": false,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "request_id": "req_5d3ba18f-5c75-4d3b-a7c1-043c088591ec",
+  "note": "{\"error\":{\"message\":\"field `max_output_tokens` must be at least 16\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"invalid_request_error\",\"trace_id\":\"50530c63492da71fb9b825b00",
+  "body": {
+   "error": {
+    "message": "field `max_output_tokens` must be at least 16",
+    "type": "invalid_request_error",
+    "param": null,
+    "code": "invalid_request_error",
+    "trace_id": "50530c63492da71fb9b825b00d2e6b5d"
+   },
+   "request_id": "req_5d3ba18f-5c75-4d3b-a7c1-043c088591ec"
+  }
+ },
+ {
+  "name": "responses+reasoning Atria-Dawn-Preview",
+  "path": "responses",
+  "model": "Atria-Dawn-Preview",
+  "status": 400,
+  "ms": 249,
+  "billed": false,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "request_id": "req_9ee3cea9-281c-4325-a225-212d3291ec13",
+  "note": "{\"error\":{\"message\":\"field `max_output_tokens` must be at least 16\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"invalid_request_error\",\"trace_id\":\"864e49120f0b1c1d9fc00853e",
+  "body": {
+   "error": {
+    "message": "field `max_output_tokens` must be at least 16",
+    "type": "invalid_request_error",
+    "param": null,
+    "code": "invalid_request_error",
+    "trace_id": "864e49120f0b1c1d9fc00853ee13625d"
+   },
+   "request_id": "req_9ee3cea9-281c-4325-a225-212d3291ec13"
+  }
+ },
+ {
+  "name": "tools tool_choice=auto intern-s2",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 200,
+  "ms": 6536,
+  "billed": true,
+  "input": 272,
+  "output": 86,
+  "ink": 0,
+  "request_id": "req_562c708b-51a5-4569-a112-d4f44f4c04d2",
+  "note": "finish=tool_calls",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "\n\n",
+      "reasoning_content": "The user is asking for the weather in Shanghai and specifically requires me to use the tool. I have access to the get_weather function which requires a city parameter. The user has provided \"Shanghai\" as the city, so I have all the required parameters to make the function call.\n",
+      "tool_calls": [
+       {
+        "id": "chatcmpl-tq6E8KF6suJCmAmo9x5Pk3",
+        "type": "function",
+        "function": {
+         "name": "get_weather",
+         "arguments": "{\"city\": \"Shanghai\"}"
+        }
+       }
+      ]
+     },
+     "finish_reason": "tool_calls"
+    }
+   ],
+   "created": 1791481000,
+   "id": "130447",
+   "model": "Intern-S2",
+   "object": "chat.completion",
+   "request_id": "req_562c708b-51a5-4569-a112-d4f44f4c04d2",
+   "usage": {
+    "prompt_tokens": 272,
+    "total_tokens": 358,
+    "completion_tokens": 86,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   }
+  }
+ },
+ {
+  "name": "tools tool_choice=required intern-s2",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 200,
+  "ms": 41857,
+  "billed": true,
+  "input": 272,
+  "output": 86,
+  "ink": 0,
+  "request_id": "req_73148427-70f5-4741-a0a8-e358394481ec",
+  "note": "finish=tool_calls",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "\n\n",
+      "reasoning_content": "The user is asking for the weather in Shanghai and specifically requires me to use the tool. I have access to a get_weather function that takes a city parameter. The user has provided \"Shanghai\" as the city, so I have all the required parameters to make the function call.\n",
+      "tool_calls": [
+       {
+        "id": "chatcmpl-tKkQoLW3yDS2jCfBHKeV8o",
+        "type": "function",
+        "function": {
+         "name": "get_weather",
+         "arguments": "{\"city\": \"Shanghai\"}"
+        }
+       }
+      ]
+     },
+     "finish_reason": "tool_calls"
+    }
+   ],
+   "created": 1791481007,
+   "id": "94952",
+   "model": "Intern-S2",
+   "object": "chat.completion",
+   "request_id": "req_73148427-70f5-4741-a0a8-e358394481ec",
+   "usage": {
+    "prompt_tokens": 272,
+    "total_tokens": 358,
+    "completion_tokens": 86,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   }
+  }
+ },
+ {
+  "name": "tools tool_choice=none intern-s2",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 200,
+  "ms": 10909,
+  "billed": true,
+  "input": 272,
+  "output": 86,
+  "ink": 0,
+  "request_id": "req_9c874c5e-9041-46df-a2e3-cf752e4e196f",
+  "note": "finish=stop",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "\n\n<tool_call>\n<function=get_weather>\n<parameter=city>\nShanghai\n</parameter>\n</function>\n</tool_call>",
+      "reasoning_content": "The user is asking for the weather in Shanghai and explicitly says I must use the tool. I have access to a get_weather function that takes a city parameter. The user has specified \"Shanghai\" as the city, so I have all the required parameters to make the function call.\n",
+      "tool_calls": null
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "created": 1791481049,
+   "id": "109125",
+   "model": "Intern-S2",
+   "object": "chat.completion",
+   "request_id": "req_9c874c5e-9041-46df-a2e3-cf752e4e196f",
+   "usage": {
+    "prompt_tokens": 272,
+    "total_tokens": 358,
+    "completion_tokens": 86,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   }
+  }
+ },
+ {
+  "name": "responses Atria-Dawn-Preview",
+  "path": "responses",
+  "model": "Atria-Dawn-Preview",
+  "status": 200,
+  "ms": 24419,
+  "billed": true,
+  "input": 17,
+  "output": 15,
+  "ink": 0,
+  "request_id": "req_952e728a-704b-49d5-9db6-4049db86260c",
+  "note": "finish=completed",
+  "body": {
+   "background": false,
+   "created_at": 1791481223,
+   "frequency_penalty": 0,
+   "id": "resp_96616dd77f0dfde8",
+   "incomplete_details": null,
+   "instructions": null,
+   "max_output_tokens": 16,
+   "metadata": null,
+   "model": "Atria-Dawn-Preview",
+   "object": "response",
+   "output": [
+    {
+     "id": "rs_9516d0f33f866c11",
+     "summary": [],
+     "type": "reasoning",
+     "content": [
+      {
+       "text": "The user is asking me to reply with exactly \"ok\".",
+       "type": "reasoning_text"
+      }
+     ],
+     "encrypted_content": null,
+     "status": null
+    },
+    {
+     "id": "msg_8c18001938aab838",
+     "content": [
+      {
+       "annotations": [],
+       "text": "ok",
+       "type": "output_text",
+       "logprobs": null
+      }
+     ],
+     "role": "assistant",
+     "status": "completed",
+     "type": "message",
+     "phase": null
+    }
+   ],
+   "parallel_tool_calls": true,
+   "presence_penalty": 0,
+   "previous_response_id": null,
+   "reasoning": null,
+   "request_id": "req_952e728a-704b-49d5-9db6-4049db86260c",
+   "service_tier": "auto",
+   "status": "completed",
+   "temperature": 1,
+   "text": null,
+   "tool_choice": "none",
+   "tools": [],
+   "top_p": 0.95,
+   "truncation": "disabled",
+   "usage": {
+    "input_tokens": 17,
+    "input_tokens_details": {
+     "cached_tokens": 17,
+     "input_tokens_per_turn": [],
+     "cached_tokens_per_turn": []
+    },
+    "output_tokens": 15,
+    "output_tokens_details": {
+     "reasoning_tokens": 12,
+     "tool_output_tokens": 0,
+     "output_tokens_per_turn": [],
+     "tool_output_tokens_per_turn": []
+    },
+    "total_tokens": 32
+   },
+   "user": null
+  }
+ },
+ {
+  "name": "responses+reasoning Atria-Dawn-Preview",
+  "path": "responses",
+  "model": "Atria-Dawn-Preview",
+  "status": 200,
+  "ms": 15430,
+  "billed": true,
+  "input": 17,
+  "output": 14,
+  "ink": 0,
+  "request_id": "req_9099957d-c00e-4750-b10d-c249ac7d1d11",
+  "note": "finish=completed",
+  "body": {
+   "background": false,
+   "created_at": 1791481239,
+   "frequency_penalty": 0,
+   "id": "resp_985cce1f120bf2c2",
+   "incomplete_details": null,
+   "instructions": null,
+   "max_output_tokens": 16,
+   "metadata": null,
+   "model": "Atria-Dawn-Preview",
+   "object": "response",
+   "output": [
+    {
+     "id": "rs_8c7df6a474b54f85",
+     "summary": [],
+     "type": "reasoning",
+     "content": [
+      {
+       "text": "The user wants me to reply with exactly \"ok\".",
+       "type": "reasoning_text"
+      }
+     ],
+     "encrypted_content": null,
+     "status": null
+    },
+    {
+     "id": "msg_a87f454af2a323a5",
+     "content": [
+      {
+       "annotations": [],
+       "text": "ok",
+       "type": "output_text",
+       "logprobs": null
+      }
+     ],
+     "role": "assistant",
+     "status": "completed",
+     "type": "message",
+     "phase": null
+    }
+   ],
+   "parallel_tool_calls": true,
+   "presence_penalty": 0,
+   "previous_response_id": null,
+   "reasoning": {
+    "context": null,
+    "effort": "high",
+    "generate_summary": null,
+    "mode": null,
+    "summary": "auto"
+   },
+   "request_id": "req_9099957d-c00e-4750-b10d-c249ac7d1d11",
+   "service_tier": "auto",
+   "status": "completed",
+   "temperature": 1,
+   "text": null,
+   "tool_choice": "none",
+   "tools": [],
+   "top_p": 0.95,
+   "truncation": "disabled",
+   "usage": {
+    "input_tokens": 17,
+    "input_tokens_details": {
+     "cached_tokens": 17,
+     "input_tokens_per_turn": [],
+     "cached_tokens_per_turn": []
+    },
+    "output_tokens": 14,
+    "output_tokens_details": {
+     "reasoning_tokens": 11,
+     "tool_output_tokens": 0,
+     "output_tokens_per_turn": [],
+     "tool_output_tokens_per_turn": []
+    },
+    "total_tokens": 31
+   },
+   "user": null
+  }
+ },
+ {
+  "name": "responses previous_response_id Atria-Dawn-Preview",
+  "path": "responses",
+  "model": "Atria-Dawn-Preview",
+  "status": 429,
+  "ms": 1298,
+  "billed": false,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "request_id": "req_ff18464b-4fb5-4d79-9efd-e0c3bc9d3130",
+  "note": "{\"error\":{\"code\":\"upstream_request_rejected\",\"message\":\"Cluster RPM rate limit exceeded.\",\"trace_id\":\"b659fbaec3c3e347da1b0ab15b5e2644\",\"type\":\"invalid_request_error\"},\"request_id\"",
+  "body": {
+   "error": {
+    "code": "upstream_request_rejected",
+    "message": "Cluster RPM rate limit exceeded.",
+    "trace_id": "b659fbaec3c3e347da1b0ab15b5e2644",
+    "type": "invalid_request_error"
+   },
+   "request_id": "req_ff18464b-4fb5-4d79-9efd-e0c3bc9d3130"
+  }
+ },
+ {
+  "name": "max_tokens=262144 intern-s2",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 200,
+  "ms": 22949,
+  "billed": true,
+  "stream": true,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "deltas": 41,
+  "chars": 483,
+  "sawDone": false,
+  "abortedBy": "client ceiling (41 deltas / 483 chars)",
+  "finish": null,
+  "firstEvent": "data: {\"id\": \"109152\", \"object\": \"chat.completion.chunk\", \"created\": 1791481251, \"model\": \"Intern-S2\", \"choices\": [{\"index\": 0, \"delta\": {\"role\": \"assistant\", \"reasoning_content\": \"Thinking\"}}], \"usage\": null}",
+  "streamError": null,
+  "request_id": "req_815d8cc3-1759-4592-b125-0d3f2bb2744d",
+  "note": "finish=? done=false deltas=41 chars=483 usage=NO",
+  "body": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   Input: \"Reply with exactly: ok\"\n    *   Constraint: The output must be exactly \"ok\".\n\n2.  **Determine the Output:**\n    *   The user wants the string \"ok\" and nothing else (no punctuation, no extra words, no markdown unless specified, but usually \"exactly\" implies raw text).\n\n3.  **Verify Constraints:**\n    *   \"exactly: ok\" means the response should be `ok`.\n    *   Case sensitivity: \"ok\" is lowercase.\n    *   Punctuation:"
+ },
+ {
+  "name": "max_tokens=262145 intern-s2",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 400,
+  "ms": 921,
+  "billed": false,
+  "stream": true,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "deltas": 0,
+  "chars": 0,
+  "sawDone": false,
+  "abortedBy": null,
+  "finish": null,
+  "firstEvent": null,
+  "streamError": null,
+  "request_id": "req_7d6094c0-2a8c-407f-ac6a-5217ae9132eb",
+  "note": "{\"error\":{\"message\":\"max output tokens exceed the model's context limit\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"invalid_request_error\",\"trace_id\":\"33361bf43ac748735caa",
+  "body": "{\"error\":{\"message\":\"max output tokens exceed the model's context limit\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"invalid_request_error\",\"trace_id\":\"33361bf43ac748735caaa63c2f4f8043\"},\"request_id\":\"req_7d6094c0-2a8c-407f-ac6a-5217ae9132eb\"}"
+ },
+ {
+  "name": "max_tokens=99999999 intern-s2",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 400,
+  "ms": 1073,
+  "billed": false,
+  "stream": true,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "deltas": 0,
+  "chars": 0,
+  "sawDone": false,
+  "abortedBy": null,
+  "finish": null,
+  "firstEvent": null,
+  "streamError": null,
+  "request_id": "req_2bb65e5f-a220-4349-bf17-d3723bd8d419",
+  "note": "{\"error\":{\"message\":\"max output tokens exceed the model's context limit\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"invalid_request_error\",\"trace_id\":\"b0092b9bc8dea95b5ca3",
+  "body": "{\"error\":{\"message\":\"max output tokens exceed the model's context limit\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"invalid_request_error\",\"trace_id\":\"b0092b9bc8dea95b5ca3da4ffc1df82f\"},\"request_id\":\"req_2bb65e5f-a220-4349-bf17-d3723bd8d419\"}"
+ },
+ {
+  "name": "usage shape intern-s2",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 200,
+  "ms": 11280,
+  "billed": true,
+  "input": 15,
+  "output": 32,
+  "ink": 0,
+  "request_id": "req_6f346d78-867c-4468-8755-434b81db5cc3",
+  "note": "finish=length",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": null,
+      "reasoning_content": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   Input: \"Reply with exactly: ok\"\n    *   Constraint:",
+      "tool_calls": null
+     },
+     "finish_reason": "length"
+    }
+   ],
+   "created": 1791481434,
+   "id": "95002",
+   "model": "Intern-S2",
+   "object": "chat.completion",
+   "request_id": "req_6f346d78-867c-4468-8755-434b81db5cc3",
+   "usage": {
+    "prompt_tokens": 15,
+    "total_tokens": 47,
+    "completion_tokens": 32,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   }
+  }
+ },
+ {
+  "name": "usage shape repeat (cache warm) intern-s2",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 200,
+  "ms": 4390,
+  "billed": true,
+  "input": 15,
+  "output": 32,
+  "ink": 0,
+  "request_id": "req_cf1d2f85-cb3c-4268-a016-75bea7cd9aed",
+  "note": "finish=length",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": null,
+      "reasoning_content": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   Input: \"Reply with exactly: ok\"\n    *   Constraint:",
+      "tool_calls": null
+     },
+     "finish_reason": "length"
+    }
+   ],
+   "created": 1791481451,
+   "id": "151565",
+   "model": "Intern-S2",
+   "object": "chat.completion",
+   "request_id": "req_cf1d2f85-cb3c-4268-a016-75bea7cd9aed",
+   "usage": {
+    "prompt_tokens": 15,
+    "total_tokens": 47,
+    "completion_tokens": 32,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   }
+  }
+ },
+ {
+  "name": "chat max_tokens=1 intern-s2",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 200,
+  "ms": 1708,
+  "billed": true,
+  "input": 15,
+  "output": 1,
+  "ink": 0,
+  "request_id": "req_82de017d-4a76-4cc3-ac08-cdc264efc870",
+  "note": "finish=length",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": null,
+      "reasoning_content": "Thinking",
+      "tool_calls": null
+     },
+     "finish_reason": "length"
+    }
+   ],
+   "created": 1791481460,
+   "id": "109178",
+   "model": "Intern-S2",
+   "object": "chat.completion",
+   "request_id": "req_82de017d-4a76-4cc3-ac08-cdc264efc870",
+   "usage": {
+    "prompt_tokens": 15,
+    "total_tokens": 16,
+    "completion_tokens": 1,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   }
+  }
+ },
+ {
+  "name": "chat max_tokens=15 intern-s2",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 200,
+  "ms": 7048,
+  "billed": true,
+  "input": 15,
+  "output": 15,
+  "ink": 0,
+  "request_id": "req_1f0fd6f2-82cc-4ba4-b3ca-150bd1e83818",
+  "note": "finish=length",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": null,
+      "reasoning_content": "Thinking Process:\n\n1.  **Analyze the Request:**\n   ",
+      "tool_calls": null
+     },
+     "finish_reason": "length"
+    }
+   ],
+   "created": 1791481466,
+   "id": "95006",
+   "model": "Intern-S2",
+   "object": "chat.completion",
+   "request_id": "req_1f0fd6f2-82cc-4ba4-b3ca-150bd1e83818",
+   "usage": {
+    "prompt_tokens": 15,
+    "total_tokens": 30,
+    "completion_tokens": 15,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   }
+  }
+ },
+ {
+  "name": "chat max_tokens=16 intern-s2",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 200,
+  "ms": 29490,
+  "billed": true,
+  "input": 15,
+  "output": 16,
+  "ink": 0,
+  "request_id": "req_f69b1306-9475-4718-824c-92f704cbcfc7",
+  "note": "finish=length",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": null,
+      "reasoning_content": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *",
+      "tool_calls": null
+     },
+     "finish_reason": "length"
+    }
+   ],
+   "created": 1791481479,
+   "id": "151573",
+   "model": "Intern-S2",
+   "object": "chat.completion",
+   "request_id": "req_f69b1306-9475-4718-824c-92f704cbcfc7",
+   "usage": {
+    "prompt_tokens": 15,
+    "total_tokens": 31,
+    "completion_tokens": 16,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   }
+  }
+ },
+ {
+  "name": "image intern-s2",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 200,
+  "ms": 8616,
+  "billed": true,
+  "input": 85,
+  "output": 16,
+  "ink": 0,
+  "request_id": "req_b04195f9-8686-45d7-b103-19780bc83ee3",
+  "note": "finish=length",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": null,
+      "reasoning_content": "The user is asking for the color of the image in a single word.\n",
+      "tool_calls": null
+     },
+     "finish_reason": "length"
+    }
+   ],
+   "created": 1791481514,
+   "id": "109184",
+   "model": "Intern-S2",
+   "object": "chat.completion",
+   "request_id": "req_b04195f9-8686-45d7-b103-19780bc83ee3",
+   "usage": {
+    "prompt_tokens": 85,
+    "total_tokens": 101,
+    "completion_tokens": 16,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   }
+  }
+ },
+ {
+  "name": "image deepseek-v4-pro-0813",
+  "path": "chat/completions",
+  "model": "deepseek-v4-pro-0813",
+  "status": 200,
+  "ms": 2188,
+  "billed": true,
+  "input": 114,
+  "output": 16,
+  "ink": 0.000729,
+  "request_id": "req_0c9adc49-1012-4922-83d0-a70cba7488a2",
+  "note": "finish=length",
+  "body": {
+   "choices": [
+    {
+     "finish_reason": "length",
+     "index": 0,
+     "message": {
+      "content": "",
+      "reasoning_content": "We need answer user asks \"What colour is this image? One word.\" but",
+      "role": "assistant"
+     }
+    }
+   ],
+   "created": 1791481526,
+   "id": "chatcmpl-a63b08a8-3220-994c-b2f4-526a8b5b3532",
+   "model": "deepseek-v4-pro-0813",
+   "object": "chat.completion",
+   "request_id": "req_0c9adc49-1012-4922-83d0-a70cba7488a2",
+   "usage": {
+    "completion_tokens": 16,
+    "completion_tokens_details": {
+     "reasoning_tokens": 16
+    },
+    "prompt_tokens": 114,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "total_tokens": 130
+   }
+  }
+ },
+ {
+  "name": "vision proof intern-s2",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 200,
+  "ms": 61257,
+  "billed": true,
+  "input": 91,
+  "output": 198,
+  "ink": 0,
+  "request_id": "req_ab50fc06-1dc3-4505-a5f7-03a7b323e3e7",
+  "note": "finish=stop",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "\n\nRed",
+      "reasoning_content": "The user wants me to identify the dominant color or a specific color region.\n1.  **Analyze the image:** The image is mostly black. In the top-left corner, there is a distinct red shape. It looks like a glowing red rectangle or bar fading into the black background.\n2.  **Determine the \"single solid colour\" aspect:** The prompt says \"This image is a single solid colour.\" This is a bit confusing because the image clearly has black and red. However, usually, in these classification tasks, if there's a prominent color other than black/white background, that's the target. Or perhaps the prompt implies the *object* is a single color. Let's look at the colored part. It is red.\n3.  **Formulate the answer:** The visible non-background color is red. The prompt asks for \"only the colour name\".\n4.  **Final Decision:** The color is red.\n",
+      "tool_calls": null
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "created": 1791481574,
+   "id": "151589",
+   "model": "Intern-S2",
+   "object": "chat.completion",
+   "request_id": "req_ab50fc06-1dc3-4505-a5f7-03a7b323e3e7",
+   "usage": {
+    "prompt_tokens": 91,
+    "total_tokens": 289,
+    "completion_tokens": 198,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   }
+  }
+ },
+ {
+  "name": "overflow 1.2x (314573 tok) intern-s2",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 400,
+  "ms": 3436,
+  "billed": false,
+  "stream": true,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "deltas": 0,
+  "chars": 0,
+  "sawDone": false,
+  "abortedBy": null,
+  "finish": null,
+  "firstEvent": null,
+  "streamError": null,
+  "request_id": "req_b555c625-cbf3-4a7c-b60b-a0e92e370228",
+  "note": "{\"error\":{\"message\":\"estimated input tokens exceed the model's context limit\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"invalid_request_error\",\"trace_id\":\"1d0016fd3e5146c",
+  "body": "{\"error\":{\"message\":\"estimated input tokens exceed the model's context limit\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"invalid_request_error\",\"trace_id\":\"1d0016fd3e5146c359c69becbc37eafc\"},\"request_id\":\"req_b555c625-cbf3-4a7c-b60b-a0e92e370228\"}"
+ },
+ {
+  "name": "paid liveness qwen3.8-27b",
+  "path": "chat/completions",
+  "model": "qwen3.8-27b",
+  "status": 200,
+  "ms": 1671,
+  "billed": true,
+  "input": 57,
+  "output": 8,
+  "ink": 0.00006720000000000001,
+  "request_id": "req_a6be53aa-d0f6-4e08-a969-fb14ac58594e",
+  "note": "finish=length",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": null,
+      "reasoning_content": "We need to respond to user: \""
+     },
+     "finish_reason": "length"
+    }
+   ],
+   "created": 1791481684,
+   "id": "chatcmpl-4962cef1-d683-42f4-8986-1feee46d9a6e",
+   "model": "qwen3.8-27b-fp8",
+   "object": "chat.completion",
+   "request_id": "req_a6be53aa-d0f6-4e08-a969-fb14ac58594e",
+   "usage": {
+    "prompt_tokens": 57,
+    "total_tokens": 65,
+    "completion_tokens": 8,
+    "prompt_tokens_details": null,
+    "completion_tokens_details": {
+     "reasoning_tokens": 8
+    }
+   }
+  }
+ },
+ {
+  "name": "paid liveness glm-5.3",
+  "path": "chat/completions",
+  "model": "glm-5.3",
+  "status": 200,
+  "ms": 1678,
+  "billed": true,
+  "input": 17,
+  "output": 8,
+  "ink": 0.00035999999999999997,
+  "request_id": "req_28430ba5-fac5-45c3-ab7e-ee50b0c796fd",
+  "note": "finish=length",
+  "body": {
+   "choices": [
+    {
+     "finish_reason": "length",
+     "index": 0,
+     "message": {
+      "content": "ok",
+      "reasoning_content": "The user wants me to reply",
+      "role": "assistant"
+     }
+    }
+   ],
+   "created": 1791481691,
+   "id": "2026100901481038f0eae2eb344b36",
+   "model": "glm-5.3",
+   "object": "chat.completion",
+   "request_id": "req_28430ba5-fac5-45c3-ab7e-ee50b0c796fd",
+   "usage": {
+    "completion_tokens": 8,
+    "completion_tokens_details": {
+     "reasoning_tokens": 6
+    },
+    "prompt_tokens": 17,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "total_tokens": 25
+   }
+  }
+ },
+ {
+  "name": "entitlement intern-s2",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 200,
+  "ms": 15498,
+  "billed": true,
+  "input": 15,
+  "output": 8,
+  "ink": 0,
+  "request_id": "req_81f041f9-c8ed-4164-b67b-9c988ed7f333",
+  "note": "finish=length",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": null,
+      "reasoning_content": "Thinking Process:\n\n1.  **",
+      "tool_calls": null
+     },
+     "finish_reason": "length"
+    }
+   ],
+   "created": 1791481697,
+   "id": "95041",
+   "model": "Intern-S2",
+   "object": "chat.completion",
+   "request_id": "req_81f041f9-c8ed-4164-b67b-9c988ed7f333",
+   "usage": {
+    "prompt_tokens": 15,
+    "total_tokens": 23,
+    "completion_tokens": 8,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   }
+  }
+ },
+ {
+  "name": "entitlement Agents-A1",
+  "path": "chat/completions",
+  "model": "Agents-A1",
+  "status": 200,
+  "ms": 1242,
+  "billed": true,
+  "input": 15,
+  "output": 8,
+  "ink": 0,
+  "request_id": "req_19447e1d-aeb5-44c5-b020-f2e6e2caefd4",
+  "note": "finish=length",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "",
+      "reasoning_content": "Thinking Process:\n\n1.  **",
+      "tool_calls": null
+     },
+     "finish_reason": "length"
+    }
+   ],
+   "created": 1791481718,
+   "id": "2d8d6eda865b4ae2a07f20c02604ccb9",
+   "model": "agents-a1",
+   "object": "chat.completion",
+   "request_id": "req_19447e1d-aeb5-44c5-b020-f2e6e2caefd4",
+   "usage": {
+    "prompt_tokens": 15,
+    "total_tokens": 23,
+    "completion_tokens": 8,
+    "prompt_tokens_details": null,
+    "reasoning_tokens": 8
+   }
+  }
+ },
+ {
+  "name": "entitlement Atria-Dawn-Preview",
+  "path": "chat/completions",
+  "model": "Atria-Dawn-Preview",
+  "status": 200,
+  "ms": 7448,
+  "billed": true,
+  "input": 17,
+  "output": 8,
+  "ink": 0,
+  "request_id": "req_7932044e-e090-4c84-9f48-3c51f94037c1",
+  "note": "finish=length",
+  "body": {
+   "choices": [
+    {
+     "finish_reason": "length",
+     "index": 0,
+     "message": {
+      "content": null,
+      "role": "assistant",
+      "reasoning_content": "The user wants me to reply with exactly"
+     }
+    }
+   ],
+   "created": 1791481719,
+   "id": "chatcmpl-___prefill_addr_198.51.100.1:7101___decode_addr_198.51.100.3:7101_48a4dfb1e03540b7b5688b86b266d9c6",
+   "model": "Atria-Dawn-Preview",
+   "object": "chat.completion",
+   "request_id": "req_7932044e-e090-4c84-9f48-3c51f94037c1",
+   "usage": {
+    "completion_tokens": 8,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": null,
+     "audio_tokens": null,
+     "reasoning_tokens": 8,
+     "rejected_prediction_tokens": null
+    },
+    "prompt_tokens": 17,
+    "prompt_tokens_details": null,
+    "total_tokens": 25
+   }
+  }
+ },
+ {
+  "name": "entitlement deepseek-v4-flash-0731",
+  "path": "chat/completions",
+  "model": "deepseek-v4-flash-0731",
+  "status": 200,
+  "ms": 9936,
+  "billed": true,
+  "input": 88,
+  "output": 8,
+  "ink": 0.00011999999999999999,
+  "request_id": "req_bf44b07e-78a2-468d-8a4d-722db2eb72f7",
+  "note": "finish=length",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": null,
+      "reasoning_content": "The user wants me to reply with exactly"
+     },
+     "finish_reason": "length"
+    }
+   ],
+   "created": 1791481737,
+   "id": "chatcmpl-a06acc16-a2d3-42af-b705-92ef2fa06711",
+   "model": "dsv4-flash-vision",
+   "object": "chat.completion",
+   "request_id": "req_bf44b07e-78a2-468d-8a4d-722db2eb72f7",
+   "usage": {
+    "prompt_tokens": 88,
+    "total_tokens": 96,
+    "completion_tokens": 8,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "created_cache_tokens": 0,
+     "multimodal_tokens": null
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 8
+    }
+   }
+  }
+ },
+ {
+  "name": "entitlement deepseek-v4-flash-vision",
+  "path": "chat/completions",
+  "model": "deepseek-v4-flash-vision",
+  "status": 200,
+  "ms": 1904,
+  "billed": true,
+  "input": 88,
+  "output": 8,
+  "ink": 0.00011999999999999999,
+  "request_id": "req_9bae9490-e894-41a8-be3e-74fd7367295c",
+  "note": "finish=length",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": null,
+      "reasoning_content": "The user wants me to reply with exactly"
+     },
+     "finish_reason": "length"
+    }
+   ],
+   "created": 1791481751,
+   "id": "chatcmpl-34c983de-e009-4a70-8c6c-667b25fd0db3",
+   "model": "dsv4-flash-vision",
+   "object": "chat.completion",
+   "request_id": "req_9bae9490-e894-41a8-be3e-74fd7367295c",
+   "usage": {
+    "prompt_tokens": 88,
+    "total_tokens": 96,
+    "completion_tokens": 8,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "created_cache_tokens": 0,
+     "multimodal_tokens": null
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 8
+    }
+   }
+  }
+ },
+ {
+  "name": "entitlement deepseek-v4-pro-0813",
+  "path": "chat/completions",
+  "model": "deepseek-v4-pro-0813",
+  "status": 200,
+  "ms": 1871,
+  "billed": true,
+  "input": 88,
+  "output": 8,
+  "ink": 0.000504,
+  "request_id": "req_cb9c32eb-b5a2-4659-8058-fad51ce9a854",
+  "note": "finish=length",
+  "body": {
+   "choices": [
+    {
+     "finish_reason": "length",
+     "index": 0,
+     "message": {
+      "content": "",
+      "reasoning_content": "We need answer exactly \"ok\". User",
+      "role": "assistant"
+     }
+    }
+   ],
+   "created": 1791481758,
+   "id": "chatcmpl-431dc7df-91f1-9296-9d75-077a123d84d0",
+   "model": "deepseek-v4-pro-0813",
+   "object": "chat.completion",
+   "request_id": "req_cb9c32eb-b5a2-4659-8058-fad51ce9a854",
+   "usage": {
+    "completion_tokens": 8,
+    "completion_tokens_details": {
+     "reasoning_tokens": 8
+    },
+    "prompt_tokens": 88,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "total_tokens": 96
+   }
+  }
+ },
+ {
+  "name": "entitlement glm-5.3",
+  "path": "chat/completions",
+  "model": "glm-5.3",
+  "status": 200,
+  "ms": 2053,
+  "billed": true,
+  "input": 17,
+  "output": 8,
+  "ink": 0.00035999999999999997,
+  "request_id": "req_44717065-030e-4b38-8f8a-4a119f588bb0",
+  "note": "finish=length",
+  "body": {
+   "choices": [
+    {
+     "finish_reason": "length",
+     "index": 0,
+     "message": {
+      "content": "",
+      "reasoning_content": "The user has asked me to reply with",
+      "role": "assistant"
+     }
+    }
+   ],
+   "created": 1791481766,
+   "id": "20261009014925a3a8b176b217495f",
+   "model": "glm-5.3",
+   "object": "chat.completion",
+   "request_id": "req_44717065-030e-4b38-8f8a-4a119f588bb0",
+   "usage": {
+    "completion_tokens": 8,
+    "completion_tokens_details": {
+     "reasoning_tokens": 4
+    },
+    "prompt_tokens": 17,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "total_tokens": 25
+   }
+  }
+ },
+ {
+  "name": "entitlement kimi-k2.6",
+  "path": "chat/completions",
+  "model": "kimi-k2.6",
+  "status": 200,
+  "ms": 1617,
+  "billed": true,
+  "input": 13,
+  "output": 8,
+  "ink": 0.0003005,
+  "request_id": "req_3c1600d5-4cf6-4e33-967d-d682ae63d2c7",
+  "note": "finish=length",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": null,
+      "reasoning_content": " The user wants me to reply with exactly"
+     },
+     "finish_reason": "length"
+    }
+   ],
+   "created": 1791481772,
+   "id": "chatcmpl-a024c14b-31b2-4405-a226-2ec3590479a2",
+   "model": "kimi-k2.6",
+   "object": "chat.completion",
+   "request_id": "req_3c1600d5-4cf6-4e33-967d-d682ae63d2c7",
+   "usage": {
+    "prompt_tokens": 13,
+    "total_tokens": 21,
+    "completion_tokens": 8,
+    "prompt_tokens_details": null
+   }
+  }
+ },
+ {
+  "name": "entitlement minimax-m3",
+  "path": "chat/completions",
+  "model": "minimax-m3",
+  "status": 200,
+  "ms": 2576,
+  "billed": true,
+  "input": 181,
+  "output": 8,
+  "ink": 0.00044730000000000003,
+  "request_id": "req_579fe268-e199-472a-beaa-96bc76e7ccbf",
+  "note": "finish=length",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [],
+      "reasoning_content": "The user wants me to reply with"
+     },
+     "finish_reason": "length"
+    }
+   ],
+   "created": 1791481780,
+   "id": "chatcmpl-eb17acf0-fcba-4804-b6c1-75be0ac518ab",
+   "model": "minimax-m3",
+   "object": "chat.completion",
+   "request_id": "req_579fe268-e199-472a-beaa-96bc76e7ccbf",
+   "usage": {
+    "prompt_tokens": 181,
+    "total_tokens": 189,
+    "completion_tokens": 8,
+    "prompt_tokens_details": null
+   }
+  }
+ },
+ {
+  "name": "entitlement qwen3.8-27b",
+  "path": "chat/completions",
+  "model": "qwen3.8-27b",
+  "status": 200,
+  "ms": 1268,
+  "billed": true,
+  "input": 57,
+  "output": 8,
+  "ink": 0.00006720000000000001,
+  "request_id": "req_ce153699-4009-46ae-b99c-6c88109a0719",
+  "note": "finish=length",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": null,
+      "reasoning_content": "The user wants me to reply with exactly"
+     },
+     "finish_reason": "length"
+    }
+   ],
+   "created": 1791481786,
+   "id": "chatcmpl-4d477422-7155-4e29-8b79-987bd7557820",
+   "model": "qwen3.8-27b-fp8",
+   "object": "chat.completion",
+   "request_id": "req_ce153699-4009-46ae-b99c-6c88109a0719",
+   "usage": {
+    "prompt_tokens": 57,
+    "total_tokens": 65,
+    "completion_tokens": 8,
+    "prompt_tokens_details": null,
+    "completion_tokens_details": {
+     "reasoning_tokens": 8
+    }
+   }
+  }
+ },
+ {
+  "name": "stream+include_usage intern-s2",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 200,
+  "ms": 17297,
+  "billed": true,
+  "stream": true,
+  "input": 15,
+  "output": 8,
+  "ink": 0,
+  "deltas": 3,
+  "chars": 25,
+  "sawDone": true,
+  "abortedBy": null,
+  "finish": "length",
+  "firstEvent": "data: {\"id\": \"130549\", \"object\": \"chat.completion.chunk\", \"created\": 1791481846, \"model\": \"Intern-S2\", \"choices\": [{\"index\": 0, \"delta\": {\"role\": \"assistant\", \"reasoning_content\": \"Thinking\"}}], \"usage\": null}",
+  "streamError": null,
+  "request_id": "req_134b46a6-ce1c-4662-bfcf-443d5eb7db44",
+  "note": "finish=length done=true deltas=3 chars=25 usage=yes",
+  "body": "Thinking Process:\n\n1.  **"
+ },
+ {
+  "name": "stream plain intern-s2",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 200,
+  "ms": 2154,
+  "billed": true,
+  "stream": true,
+  "input": 15,
+  "output": 8,
+  "ink": 0,
+  "deltas": 3,
+  "chars": 25,
+  "sawDone": true,
+  "abortedBy": null,
+  "finish": "length",
+  "firstEvent": "data: {\"id\": \"130552\", \"object\": \"chat.completion.chunk\", \"created\": 1791481868, \"model\": \"Intern-S2\", \"choices\": [{\"index\": 0, \"delta\": {\"role\": \"assistant\", \"reasoning_content\": \"Thinking\"}}], \"usage\": null}",
+  "streamError": null,
+  "request_id": "req_1b978838-f156-4430-a0bd-10492e627a3f",
+  "note": "finish=length done=true deltas=3 chars=25 usage=yes",
+  "body": "Thinking Process:\n\n1.  **"
+ },
+ {
+  "name": "window oracle max_tokens=262144 Atria-Dawn-Preview",
+  "path": "chat/completions",
+  "model": "Atria-Dawn-Preview",
+  "status": 404,
+  "ms": 1375,
+  "billed": false,
+  "stream": true,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "deltas": 0,
+  "chars": 0,
+  "sawDone": false,
+  "abortedBy": null,
+  "finish": null,
+  "firstEvent": null,
+  "streamError": null,
+  "request_id": "req_d8f151e8-893a-4ffc-9b59-3568d62b3bb7",
+  "note": "{\"error\":{\"message\":\"Atria-Dawn-Preview is not supported by TokenPlan\",\"type\":\"model_not_available\",\"param\":null,\"code\":\"model_not_available\",\"trace_id\":\"aa581bc69d066a72dfa80414ba",
+  "body": "{\"error\":{\"message\":\"Atria-Dawn-Preview is not supported by TokenPlan\",\"type\":\"model_not_available\",\"param\":null,\"code\":\"model_not_available\",\"trace_id\":\"aa581bc69d066a72dfa80414bac94e69\"},\"request_id\":\"req_d8f151e8-893a-4ffc-9b59-3568d62b3bb7\"}"
+ },
+ {
+  "name": "window oracle max_tokens=262145 Atria-Dawn-Preview",
+  "path": "chat/completions",
+  "model": "Atria-Dawn-Preview",
+  "status": 404,
+  "ms": 1023,
+  "billed": false,
+  "stream": true,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "deltas": 0,
+  "chars": 0,
+  "sawDone": false,
+  "abortedBy": null,
+  "finish": null,
+  "firstEvent": null,
+  "streamError": null,
+  "request_id": "req_1263af66-44a2-42b6-a9f8-c75a90d0aeb0",
+  "note": "{\"error\":{\"message\":\"Atria-Dawn-Preview is not supported by TokenPlan\",\"type\":\"model_not_available\",\"param\":null,\"code\":\"model_not_available\",\"trace_id\":\"b55ea7ae91353582c122aeea6a",
+  "body": "{\"error\":{\"message\":\"Atria-Dawn-Preview is not supported by TokenPlan\",\"type\":\"model_not_available\",\"param\":null,\"code\":\"model_not_available\",\"trace_id\":\"b55ea7ae91353582c122aeea6a6e27a4\"},\"request_id\":\"req_1263af66-44a2-42b6-a9f8-c75a90d0aeb0\"}"
+ },
+ {
+  "name": "window oracle max_tokens=524288 Atria-Dawn-Preview",
+  "path": "chat/completions",
+  "model": "Atria-Dawn-Preview",
+  "status": 404,
+  "ms": 1056,
+  "billed": false,
+  "stream": true,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "deltas": 0,
+  "chars": 0,
+  "sawDone": false,
+  "abortedBy": null,
+  "finish": null,
+  "firstEvent": null,
+  "streamError": null,
+  "request_id": "req_045f4941-806d-4881-aea4-997acf891572",
+  "note": "{\"error\":{\"message\":\"Atria-Dawn-Preview is not supported by TokenPlan\",\"type\":\"model_not_available\",\"param\":null,\"code\":\"model_not_available\",\"trace_id\":\"c64a6ace173a81398c2657467f",
+  "body": "{\"error\":{\"message\":\"Atria-Dawn-Preview is not supported by TokenPlan\",\"type\":\"model_not_available\",\"param\":null,\"code\":\"model_not_available\",\"trace_id\":\"c64a6ace173a81398c2657467f31ab01\"},\"request_id\":\"req_045f4941-806d-4881-aea4-997acf891572\"}"
+ },
+ {
+  "name": "window oracle max_tokens=524289 Atria-Dawn-Preview",
+  "path": "chat/completions",
+  "model": "Atria-Dawn-Preview",
+  "status": 404,
+  "ms": 1236,
+  "billed": false,
+  "stream": true,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "deltas": 0,
+  "chars": 0,
+  "sawDone": false,
+  "abortedBy": null,
+  "finish": null,
+  "firstEvent": null,
+  "streamError": null,
+  "request_id": "req_a67a6e36-a88f-4648-b689-c8d05c48f89e",
+  "note": "{\"error\":{\"message\":\"Atria-Dawn-Preview is not supported by TokenPlan\",\"type\":\"model_not_available\",\"param\":null,\"code\":\"model_not_available\",\"trace_id\":\"61be4537de9772effe7eb7df62",
+  "body": "{\"error\":{\"message\":\"Atria-Dawn-Preview is not supported by TokenPlan\",\"type\":\"model_not_available\",\"param\":null,\"code\":\"model_not_available\",\"trace_id\":\"61be4537de9772effe7eb7df6259aa6a\"},\"request_id\":\"req_a67a6e36-a88f-4648-b689-c8d05c48f89e\"}"
+ },
+ {
+  "name": "vision proof deepseek-v4-pro-0813",
+  "path": "chat/completions",
+  "model": "deepseek-v4-pro-0813",
+  "status": 200,
+  "ms": 9448,
+  "billed": true,
+  "input": 120,
+  "output": 512,
+  "ink": 0.007451999999999999,
+  "request_id": "req_ec1b27b3-d3fd-4c1f-b8e1-20c6c6142dcc",
+  "note": "finish=length",
+  "body": {
+   "choices": [
+    {
+     "finish_reason": "length",
+     "index": 0,
+     "message": {
+      "content": "",
+      "reasoning_content": "We need answer only color name. But user says image contains solid coloured shape; attachment omitted, model does not accept multimodal input. We cannot see image. Need infer from maybe file name? The attachment omitted says image/png 84 bytes. No actual image. Need respond? We need maybe ask for image? But instruction says answer with only colour name. However cannot see. We need decide. The image omitted likely in prompt? There is no actual visual. Maybe maybe a trick: 84 bytes solid colour shape. But no data. We cannot know. Could say \"I can't determine\". But user asked answer only colour name. Need maybe output \"Unknown\"?? Let's think.\n\nWe are API assistant; maybe the image is omitted intentionally because model doesn't accept multimodal input, so we cannot see. But maybe there is hidden text? The message contains \"[attachment omitted: image, image/png, 84 bytes – this model does not accept multimodal input]\". That is system note. We need provide answer maybe impossible. Need likely state cannot answer. But instruction \"Answer with only the colour name.\" If we can't determine, maybe \"Unknown\" is only colour? But not a colour name. Could be considered failure but honest.\n\nNeed perhaps infer from 84 bytes PNG: solid coloured shape. Could be any color. Maybe a common solid shape color? Could be from benchmark where image naming color would be obvious if visible. No way to know. Maybe maybe the image file name or bytes omitted? 84 bytes could encode a PNG with one pixel? Maybe we can reconstruct? 84 bytes PNG maybe known? If we can infer from byte length? Let's explore.\n\nA minimal PNG for 1x1 image can be around 67-70 bytes. 84 bytes maybe maybe solid color with some shape? The file length alone not enough. Could maybe be a known dataset? The prompt says \"This image contains a solid coloured shape. Answer with only the colour name.\" Might have an image generated. This is similar to visual question tasks testing color identification. Maybe automated eval where model sees image. Here no image due to model limitations.\n\nWe need decide output. If we answer with a random color, could be wrong. If we say \"I can't see the image\" violates \"only colour name\". Maybe safe to respond \"Unknown\" or \"No input\". But maybe they expect us to not fabricate.\n\nGiven system says this model does not accept multimodal input, the appropriate is to indicate inability. But \"",
+      "role": "assistant"
+     }
+    }
+   ],
+   "created": 1791481973,
+   "id": "chatcmpl-24d15232-b037-9381-94b5-4930277e9f9a",
+   "model": "deepseek-v4-pro-0813",
+   "object": "chat.completion",
+   "request_id": "req_ec1b27b3-d3fd-4c1f-b8e1-20c6c6142dcc",
+   "usage": {
+    "completion_tokens": 512,
+    "completion_tokens_details": {
+     "reasoning_tokens": 512
+    },
+    "prompt_tokens": 120,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "total_tokens": 632
+   }
+  }
+ },
+ {
+  "name": "window oracle max_tokens=262144 Atria-Dawn-Preview",
+  "path": "chat/completions",
+  "model": "Atria-Dawn-Preview",
+  "status": 404,
+  "ms": 1806,
+  "billed": false,
+  "stream": true,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "deltas": 0,
+  "chars": 0,
+  "sawDone": false,
+  "abortedBy": null,
+  "finish": null,
+  "firstEvent": null,
+  "streamError": null,
+  "request_id": "req_b2bb13a4-deed-44e8-94f3-9df37310b33a",
+  "note": "{\"error\":{\"message\":\"Atria-Dawn-Preview is not supported by TokenPlan\",\"type\":\"model_not_available\",\"param\":null,\"code\":\"model_not_available\",\"trace_id\":\"7d8fe7ab762490b0736bf6f1e9",
+  "body": "{\"error\":{\"message\":\"Atria-Dawn-Preview is not supported by TokenPlan\",\"type\":\"model_not_available\",\"param\":null,\"code\":\"model_not_available\",\"trace_id\":\"7d8fe7ab762490b0736bf6f1e9d3214c\"},\"request_id\":\"req_b2bb13a4-deed-44e8-94f3-9df37310b33a\"}"
+ },
+ {
+  "name": "window oracle max_tokens=262145 Atria-Dawn-Preview",
+  "path": "chat/completions",
+  "model": "Atria-Dawn-Preview",
+  "status": 404,
+  "ms": 1028,
+  "billed": false,
+  "stream": true,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "deltas": 0,
+  "chars": 0,
+  "sawDone": false,
+  "abortedBy": null,
+  "finish": null,
+  "firstEvent": null,
+  "streamError": null,
+  "request_id": "req_21d58d9a-d1d8-454a-a622-c1d5816c0e47",
+  "note": "{\"error\":{\"message\":\"Atria-Dawn-Preview is not supported by TokenPlan\",\"type\":\"model_not_available\",\"param\":null,\"code\":\"model_not_available\",\"trace_id\":\"9eac5d6d29cb2f30fec1d624ea",
+  "body": "{\"error\":{\"message\":\"Atria-Dawn-Preview is not supported by TokenPlan\",\"type\":\"model_not_available\",\"param\":null,\"code\":\"model_not_available\",\"trace_id\":\"9eac5d6d29cb2f30fec1d624eafd464a\"},\"request_id\":\"req_21d58d9a-d1d8-454a-a622-c1d5816c0e47\"}"
+ },
+ {
+  "name": "window oracle max_tokens=524288 Atria-Dawn-Preview",
+  "path": "chat/completions",
+  "model": "Atria-Dawn-Preview",
+  "status": 404,
+  "ms": 887,
+  "billed": false,
+  "stream": true,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "deltas": 0,
+  "chars": 0,
+  "sawDone": false,
+  "abortedBy": null,
+  "finish": null,
+  "firstEvent": null,
+  "streamError": null,
+  "request_id": "req_53e99938-b5d7-49ec-8ab2-e132ac98b85e",
+  "note": "{\"error\":{\"message\":\"Atria-Dawn-Preview is not supported by TokenPlan\",\"type\":\"model_not_available\",\"param\":null,\"code\":\"model_not_available\",\"trace_id\":\"24476a38260a8d4b0ded933385",
+  "body": "{\"error\":{\"message\":\"Atria-Dawn-Preview is not supported by TokenPlan\",\"type\":\"model_not_available\",\"param\":null,\"code\":\"model_not_available\",\"trace_id\":\"24476a38260a8d4b0ded93338562eace\"},\"request_id\":\"req_53e99938-b5d7-49ec-8ab2-e132ac98b85e\"}"
+ },
+ {
+  "name": "window oracle max_tokens=524289 Atria-Dawn-Preview",
+  "path": "chat/completions",
+  "model": "Atria-Dawn-Preview",
+  "status": 404,
+  "ms": 1086,
+  "billed": false,
+  "stream": true,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "deltas": 0,
+  "chars": 0,
+  "sawDone": false,
+  "abortedBy": null,
+  "finish": null,
+  "firstEvent": null,
+  "streamError": null,
+  "request_id": "req_f65e9a0d-9022-41ae-abbe-1088a7afb724",
+  "note": "{\"error\":{\"message\":\"Atria-Dawn-Preview is not supported by TokenPlan\",\"type\":\"model_not_available\",\"param\":null,\"code\":\"model_not_available\",\"trace_id\":\"64a1e8e3f9731efaf3dcd2235c",
+  "body": "{\"error\":{\"message\":\"Atria-Dawn-Preview is not supported by TokenPlan\",\"type\":\"model_not_available\",\"param\":null,\"code\":\"model_not_available\",\"trace_id\":\"64a1e8e3f9731efaf3dcd2235c285581\"},\"request_id\":\"req_f65e9a0d-9022-41ae-abbe-1088a7afb724\"}"
+ },
+ {
+  "name": "bisect max_tokens=8192 Atria-Dawn-Preview",
+  "path": "chat/completions",
+  "model": "Atria-Dawn-Preview",
+  "status": 200,
+  "ms": 29731,
+  "billed": true,
+  "stream": true,
+  "input": 17,
+  "output": 15,
+  "ink": 0,
+  "deltas": 5,
+  "chars": 51,
+  "sawDone": true,
+  "abortedBy": null,
+  "finish": "stop",
+  "firstEvent": "data: {\"id\":\"chatcmpl-___prefill_addr_198.51.100.6:7101___decode_addr_198.51.100.4:7100_dca2db48784b425c95e97e0875f59e0e\",\"object\":\"chat.completion.chunk\",\"created\":1791482341,\"model\":\"Atria-Dawn-Preview\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":null}]}",
+  "streamError": null,
+  "request_id": "req_7062def8-84cb-45fa-875d-5193e90403d7",
+  "note": "finish=stop done=true deltas=5 chars=51 usage=yes",
+  "body": "The user is asking me to reply with exactly \"okok\"."
+ },
+ {
+  "name": "bisect max_tokens=32768 Atria-Dawn-Preview",
+  "path": "chat/completions",
+  "model": "Atria-Dawn-Preview",
+  "status": 200,
+  "ms": 7325,
+  "billed": true,
+  "stream": true,
+  "input": 17,
+  "output": 14,
+  "ink": 0,
+  "deltas": 4,
+  "chars": 47,
+  "sawDone": true,
+  "abortedBy": null,
+  "finish": "stop",
+  "firstEvent": "data: {\"id\":\"chatcmpl-___prefill_addr_198.51.100.7:7100___decode_addr_198.51.100.5:7100_f057976cc38b4b79bf6b535a0c03ace2\",\"object\":\"chat.completion.chunk\",\"created\":1791482354,\"model\":\"Atria-Dawn-Preview\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":null}]}",
+  "streamError": null,
+  "request_id": "req_1c090737-2ce1-4c80-b123-54bc1cb0906e",
+  "note": "finish=stop done=true deltas=4 chars=47 usage=yes",
+  "body": "The user wants me to reply with exactly \"okok\"."
+ },
+ {
+  "name": "bisect max_tokens=65536 Atria-Dawn-Preview",
+  "path": "chat/completions",
+  "model": "Atria-Dawn-Preview",
+  "status": 200,
+  "ms": 15743,
+  "billed": true,
+  "stream": true,
+  "input": 17,
+  "output": 14,
+  "ink": 0,
+  "deltas": 5,
+  "chars": 44,
+  "sawDone": true,
+  "abortedBy": null,
+  "finish": "stop",
+  "firstEvent": "data: {\"id\":\"chatcmpl-___prefill_addr_198.51.100.2:7100___decode_addr_198.51.100.3:7100_a105b1636a394e0d88a91c9decef95d0\",\"object\":\"chat.completion.chunk\",\"created\":1791482374,\"model\":\"Atria-Dawn-Preview\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":null}]}",
+  "streamError": null,
+  "request_id": "req_34e28791-a705-4d28-858c-3b7348b52cad",
+  "note": "finish=stop done=true deltas=5 chars=44 usage=yes",
+  "body": "The user just wants me to reply with \"okok\"."
+ },
+ {
+  "name": "bisect max_tokens=131072 Atria-Dawn-Preview",
+  "path": "chat/completions",
+  "model": "Atria-Dawn-Preview",
+  "status": 200,
+  "ms": 8144,
+  "billed": true,
+  "stream": true,
+  "input": 17,
+  "output": 15,
+  "ink": 0,
+  "deltas": 6,
+  "chars": 51,
+  "sawDone": true,
+  "abortedBy": null,
+  "finish": "stop",
+  "firstEvent": "data: {\"id\":\"chatcmpl-___prefill_addr_198.51.100.2:7100___decode_addr_198.51.100.3:7100_e70f15a57003443d8b2a1c74c643b268\",\"object\":\"chat.completion.chunk\",\"created\":1791482418,\"model\":\"Atria-Dawn-Preview\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":null}]}",
+  "streamError": null,
+  "request_id": "req_a0bfdded-f89e-4ab7-97dc-5e6f95a27ded",
+  "note": "finish=stop done=true deltas=6 chars=51 usage=yes",
+  "body": "The user is asking me to reply with exactly \"ok\".ok"
+ },
+ {
+  "name": "bisect max_tokens=196608 Atria-Dawn-Preview",
+  "path": "chat/completions",
+  "model": "Atria-Dawn-Preview",
+  "status": 200,
+  "ms": 30209,
+  "billed": true,
+  "stream": true,
+  "input": 17,
+  "output": 15,
+  "ink": 0,
+  "deltas": 5,
+  "chars": 51,
+  "sawDone": true,
+  "abortedBy": null,
+  "finish": "stop",
+  "firstEvent": "data: {\"id\":\"chatcmpl-___prefill_addr_198.51.100.2:7100___decode_addr_198.51.100.3:7100_a063e065b6794bc49c170d89271b01cc\",\"object\":\"chat.completion.chunk\",\"created\":1791482453,\"model\":\"Atria-Dawn-Preview\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":null}]}",
+  "streamError": null,
+  "request_id": "req_062ad253-baef-48e8-b3e8-78b3ae474f21",
+  "note": "finish=stop done=true deltas=5 chars=51 usage=yes",
+  "body": "The user is asking me to reply with exactly \"okok\"."
+ },
+ {
+  "name": "bisect max_tokens=262144 Atria-Dawn-Preview",
+  "path": "chat/completions",
+  "model": "Atria-Dawn-Preview",
+  "status": 404,
+  "ms": 1012,
+  "billed": false,
+  "stream": true,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "deltas": 0,
+  "chars": 0,
+  "sawDone": false,
+  "abortedBy": null,
+  "finish": null,
+  "firstEvent": null,
+  "streamError": null,
+  "request_id": "req_906677de-e394-4f5d-914a-b0764f288e3d",
+  "note": "{\"error\":{\"message\":\"Atria-Dawn-Preview is not supported by TokenPlan\",\"type\":\"model_not_available\",\"param\":null,\"code\":\"model_not_available\",\"trace_id\":\"7cadf7898dc0b5757f3becbb78",
+  "body": "{\"error\":{\"message\":\"Atria-Dawn-Preview is not supported by TokenPlan\",\"type\":\"model_not_available\",\"param\":null,\"code\":\"model_not_available\",\"trace_id\":\"7cadf7898dc0b5757f3becbb782c9c88\"},\"request_id\":\"req_906677de-e394-4f5d-914a-b0764f288e3d\"}"
+ },
+ {
+  "name": "bisect max_tokens=262144 qwen3.8-27b",
+  "path": "chat/completions",
+  "model": "qwen3.8-27b",
+  "status": 400,
+  "ms": 1168,
+  "billed": false,
+  "stream": true,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "deltas": 0,
+  "chars": 0,
+  "sawDone": false,
+  "abortedBy": null,
+  "finish": null,
+  "firstEvent": null,
+  "streamError": null,
+  "request_id": "req_50ea223b-5992-418e-9b64-ede65538d9f5",
+  "note": "{\"error\":{\"code\":\"upstream_request_rejected\",\"message\":\"This model's maximum context length is 262144 tokens. However, you requested 262144 output tokens and your prompt contains 3",
+  "body": "{\"error\":{\"code\":\"upstream_request_rejected\",\"message\":\"This model's maximum context length is 262144 tokens. However, you requested 262144 output tokens and your prompt contains 317 characters (more than 0 characters, which is the upper bound for 0 input tokens). Please reduce the length of the input prompt or the number of requested output tokens. (parameter=input_text, value=317)\",\"trace_id\":\"390bd2ff82cb3acbeb2f4aeea827ce58\",\"type\":\"invalid_request_error\"},\"request_id\":\"req_50ea223b-5992-418e-9b64-ede65538d9f5\"}"
+ },
+ {
+  "name": "overflow-matrix intern-s2 max_tokens=262145",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 400,
+  "ms": 1227,
+  "billed": false,
+  "stream": true,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "deltas": 0,
+  "chars": 0,
+  "sawDone": false,
+  "abortedBy": null,
+  "finish": null,
+  "firstEvent": null,
+  "streamError": null,
+  "request_id": "req_35abb929-3915-4b44-9674-c0d79ea5e3c2",
+  "note": "{\"error\":{\"message\":\"max output tokens exceed the model's context limit\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"invalid_request_error\",\"trace_id\":\"b072dfa386f78258a0d0",
+  "body": "{\"error\":{\"message\":\"max output tokens exceed the model's context limit\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"invalid_request_error\",\"trace_id\":\"b072dfa386f78258a0d05233a831abd2\"},\"request_id\":\"req_35abb929-3915-4b44-9674-c0d79ea5e3c2\"}"
+ },
+ {
+  "name": "overflow-matrix Agents-A1 max_tokens=262145",
+  "path": "chat/completions",
+  "model": "Agents-A1",
+  "status": 400,
+  "ms": 1061,
+  "billed": false,
+  "stream": true,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "deltas": 0,
+  "chars": 0,
+  "sawDone": false,
+  "abortedBy": null,
+  "finish": null,
+  "firstEvent": null,
+  "streamError": null,
+  "request_id": "req_4f62fc75-b5d8-440b-8827-e3efdcadbb25",
+  "note": "{\"error\":{\"message\":\"max output tokens exceed the model's context limit\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"invalid_request_error\",\"trace_id\":\"02930da52d240c48bc4c",
+  "body": "{\"error\":{\"message\":\"max output tokens exceed the model's context limit\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"invalid_request_error\",\"trace_id\":\"02930da52d240c48bc4c531b512f0cea\"},\"request_id\":\"req_4f62fc75-b5d8-440b-8827-e3efdcadbb25\"}"
+ },
+ {
+  "name": "overflow-matrix Atria-Dawn-Preview max_tokens=524289",
+  "path": "chat/completions",
+  "model": "Atria-Dawn-Preview",
+  "status": 404,
+  "ms": 981,
+  "billed": false,
+  "stream": true,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "deltas": 0,
+  "chars": 0,
+  "sawDone": false,
+  "abortedBy": null,
+  "finish": null,
+  "firstEvent": null,
+  "streamError": null,
+  "request_id": "req_79dc1d13-a6fe-41b6-bfc3-59a2491c724d",
+  "note": "{\"error\":{\"message\":\"Atria-Dawn-Preview is not supported by TokenPlan\",\"type\":\"model_not_available\",\"param\":null,\"code\":\"model_not_available\",\"trace_id\":\"7fb7d8bb717bc24272ed1678bc",
+  "body": "{\"error\":{\"message\":\"Atria-Dawn-Preview is not supported by TokenPlan\",\"type\":\"model_not_available\",\"param\":null,\"code\":\"model_not_available\",\"trace_id\":\"7fb7d8bb717bc24272ed1678bcf6d489\"},\"request_id\":\"req_79dc1d13-a6fe-41b6-bfc3-59a2491c724d\"}"
+ },
+ {
+  "name": "overflow-matrix deepseek-v4-flash-0731 max_tokens=1048577",
+  "path": "chat/completions",
+  "model": "deepseek-v4-flash-0731",
+  "status": 400,
+  "ms": 1003,
+  "billed": false,
+  "stream": true,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "deltas": 0,
+  "chars": 0,
+  "sawDone": false,
+  "abortedBy": null,
+  "finish": null,
+  "firstEvent": null,
+  "streamError": null,
+  "request_id": "req_ab85d1e1-a234-4629-a5f7-39e27d16781c",
+  "note": "{\"error\":{\"message\":\"max output tokens exceed the model's context limit\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"invalid_request_error\",\"trace_id\":\"555b9420ac1f30e5081d",
+  "body": "{\"error\":{\"message\":\"max output tokens exceed the model's context limit\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"invalid_request_error\",\"trace_id\":\"555b9420ac1f30e5081d42d70394a546\"},\"request_id\":\"req_ab85d1e1-a234-4629-a5f7-39e27d16781c\"}"
+ },
+ {
+  "name": "overflow-matrix deepseek-v4-flash-vision max_tokens=1048577",
+  "path": "chat/completions",
+  "model": "deepseek-v4-flash-vision",
+  "status": 400,
+  "ms": 1278,
+  "billed": false,
+  "stream": true,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "deltas": 0,
+  "chars": 0,
+  "sawDone": false,
+  "abortedBy": null,
+  "finish": null,
+  "firstEvent": null,
+  "streamError": null,
+  "request_id": "req_f69c1e6b-6567-46c6-b3de-76bbb8132e48",
+  "note": "{\"error\":{\"message\":\"max output tokens exceed the model's context limit\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"invalid_request_error\",\"trace_id\":\"5b4c4ec8807f98dd31c7",
+  "body": "{\"error\":{\"message\":\"max output tokens exceed the model's context limit\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"invalid_request_error\",\"trace_id\":\"5b4c4ec8807f98dd31c7b02c0948dcf2\"},\"request_id\":\"req_f69c1e6b-6567-46c6-b3de-76bbb8132e48\"}"
+ },
+ {
+  "name": "overflow-matrix deepseek-v4-pro-0813 max_tokens=1048577",
+  "path": "chat/completions",
+  "model": "deepseek-v4-pro-0813",
+  "status": 400,
+  "ms": 1135,
+  "billed": false,
+  "stream": true,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "deltas": 0,
+  "chars": 0,
+  "sawDone": false,
+  "abortedBy": null,
+  "finish": null,
+  "firstEvent": null,
+  "streamError": null,
+  "request_id": "req_89666d5a-3f01-4a1d-bc2d-02f3334f2213",
+  "note": "{\"error\":{\"message\":\"max output tokens exceed the model's context limit\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"invalid_request_error\",\"trace_id\":\"9f175e2ec4be2c724dab",
+  "body": "{\"error\":{\"message\":\"max output tokens exceed the model's context limit\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"invalid_request_error\",\"trace_id\":\"9f175e2ec4be2c724dab4d930957498e\"},\"request_id\":\"req_89666d5a-3f01-4a1d-bc2d-02f3334f2213\"}"
+ },
+ {
+  "name": "overflow-matrix glm-5.3 max_tokens=1048577",
+  "path": "chat/completions",
+  "model": "glm-5.3",
+  "status": 400,
+  "ms": 1294,
+  "billed": false,
+  "stream": true,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "deltas": 0,
+  "chars": 0,
+  "sawDone": false,
+  "abortedBy": null,
+  "finish": null,
+  "firstEvent": null,
+  "streamError": null,
+  "request_id": "req_064c6bfb-2228-4961-afa8-94a9a5d06e95",
+  "note": "{\"error\":{\"message\":\"max output tokens exceed the model's context limit\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"invalid_request_error\",\"trace_id\":\"38343d420cceae12d806",
+  "body": "{\"error\":{\"message\":\"max output tokens exceed the model's context limit\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"invalid_request_error\",\"trace_id\":\"38343d420cceae12d80609a65bd08791\"},\"request_id\":\"req_064c6bfb-2228-4961-afa8-94a9a5d06e95\"}"
+ },
+ {
+  "name": "overflow-matrix kimi-k2.6 max_tokens=262145",
+  "path": "chat/completions",
+  "model": "kimi-k2.6",
+  "status": 400,
+  "ms": 1131,
+  "billed": false,
+  "stream": true,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "deltas": 0,
+  "chars": 0,
+  "sawDone": false,
+  "abortedBy": null,
+  "finish": null,
+  "firstEvent": null,
+  "streamError": null,
+  "request_id": "req_3a5bdf6c-2069-4e55-af0b-8439428be82f",
+  "note": "{\"error\":{\"message\":\"max output tokens exceed the model's context limit\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"invalid_request_error\",\"trace_id\":\"1035725b0dade7308ba8",
+  "body": "{\"error\":{\"message\":\"max output tokens exceed the model's context limit\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"invalid_request_error\",\"trace_id\":\"1035725b0dade7308ba83c714a78646a\"},\"request_id\":\"req_3a5bdf6c-2069-4e55-af0b-8439428be82f\"}"
+ },
+ {
+  "name": "overflow-matrix minimax-m3 max_tokens=1048577",
+  "path": "chat/completions",
+  "model": "minimax-m3",
+  "status": 400,
+  "ms": 1987,
+  "billed": false,
+  "stream": true,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "deltas": 0,
+  "chars": 0,
+  "sawDone": false,
+  "abortedBy": null,
+  "finish": null,
+  "firstEvent": null,
+  "streamError": null,
+  "request_id": "req_d9179bb4-0bc8-4634-9932-9f6fb30ba5d2",
+  "note": "{\"error\":{\"message\":\"max output tokens exceed the model's context limit\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"invalid_request_error\",\"trace_id\":\"8059347b9609e5bb7d7b",
+  "body": "{\"error\":{\"message\":\"max output tokens exceed the model's context limit\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"invalid_request_error\",\"trace_id\":\"8059347b9609e5bb7d7bf324c06abf77\"},\"request_id\":\"req_d9179bb4-0bc8-4634-9932-9f6fb30ba5d2\"}"
+ },
+ {
+  "name": "overflow-matrix qwen3.8-27b max_tokens=262145",
+  "path": "chat/completions",
+  "model": "qwen3.8-27b",
+  "status": 400,
+  "ms": 874,
+  "billed": false,
+  "stream": true,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "deltas": 0,
+  "chars": 0,
+  "sawDone": false,
+  "abortedBy": null,
+  "finish": null,
+  "firstEvent": null,
+  "streamError": null,
+  "request_id": "req_36bf3a44-e3e3-47ca-b31e-d6c33a09a1ad",
+  "note": "{\"error\":{\"message\":\"max output tokens exceed the model's context limit\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"invalid_request_error\",\"trace_id\":\"ccb1dc93db23bd72b799",
+  "body": "{\"error\":{\"message\":\"max output tokens exceed the model's context limit\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"invalid_request_error\",\"trace_id\":\"ccb1dc93db23bd72b799704804f29b63\"},\"request_id\":\"req_36bf3a44-e3e3-47ca-b31e-d6c33a09a1ad\"}"
+ },
+ {
+  "name": "image detail=ABSENT intern-s2",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 200,
+  "ms": 21610,
+  "billed": true,
+  "input": 91,
+  "output": 116,
+  "ink": 0,
+  "request_id": "req_e3a8604d-2945-4bce-aab2-3c5ed9a9f446",
+  "note": "finish=stop",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "\n\nred",
+      "reasoning_content": "The user wants me to identify the color of the shape in the image.\n1.  **Analyze the image:** The image shows a black background with a distinct rectangular area in the top left corner.\n2.  **Identify the color:** The rectangular area is a bright, saturated red. It has a soft, glowing edge where it fades into the black, but the core color is clearly red.\n3.  **Formulate the answer:** The user requested \"only the colour name\". So, I should just output \"red\".\n",
+      "tool_calls": null
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "created": 1791482796,
+   "id": "130693",
+   "model": "Intern-S2",
+   "object": "chat.completion",
+   "request_id": "req_e3a8604d-2945-4bce-aab2-3c5ed9a9f446",
+   "usage": {
+    "prompt_tokens": 91,
+    "total_tokens": 207,
+    "completion_tokens": 116,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   }
+  }
+ },
+ {
+  "name": "image detail=low intern-s2",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 200,
+  "ms": 5440,
+  "billed": true,
+  "input": 91,
+  "output": 119,
+  "ink": 0,
+  "request_id": "req_a55435bb-33a4-4637-b612-166c79fb8b67",
+  "note": "finish=stop",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "\n\nRed",
+      "reasoning_content": "The user wants me to identify the color of the shape in the image.\n1.  **Analyze the image:** I see a rectangular area in the top left corner.\n2.  **Identify the color:** The color is a bright, saturated red. It fades slightly at the bottom edge, suggesting a glow or blur, but the primary hue is unmistakably red. The rest of the image is black.\n3.  **Formulate the answer:** The user requested \"only the colour name\". So, \"Red\" is the appropriate response.\n",
+      "tool_calls": null
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "created": 1791482829,
+   "id": "130704",
+   "model": "Intern-S2",
+   "object": "chat.completion",
+   "request_id": "req_a55435bb-33a4-4637-b612-166c79fb8b67",
+   "usage": {
+    "prompt_tokens": 91,
+    "total_tokens": 210,
+    "completion_tokens": 119,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   }
+  }
+ },
+ {
+  "name": "image detail=ABSENT deepseek-v4-flash-vision",
+  "path": "chat/completions",
+  "model": "deepseek-v4-flash-vision",
+  "status": 200,
+  "ms": 2569,
+  "billed": true,
+  "input": 215,
+  "output": 80,
+  "ink": 0.000535,
+  "request_id": "req_33185b38-d94a-43ad-8977-e3aac4fec5f8",
+  "note": "finish=stop",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "red",
+      "reasoning_content": "1. Analyze the user's request: The user wants the color name of the solid colored shape in the provided image.\n2. Analyze the image: The image shows a single shape, a rectangle, colored in a bright, vibrant red.\n3. Determine the color: The color is red.\n4. Constraint: Answer with only the colour name.\n5. Final answer: red"
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "created": 1791482846,
+   "id": "chatcmpl-482adfd5-52f5-4e2a-b48e-6348cc616304",
+   "model": "dsv4-flash-vision",
+   "object": "chat.completion",
+   "request_id": "req_33185b38-d94a-43ad-8977-e3aac4fec5f8",
+   "usage": {
+    "prompt_tokens": 215,
+    "total_tokens": 295,
+    "completion_tokens": 80,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "created_cache_tokens": 0,
+     "multimodal_tokens": {
+      "image": 116
+     }
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 77
+    }
+   }
+  }
+ },
+ {
+  "name": "image detail=ABSENT glm-5.3",
+  "path": "chat/completions",
+  "model": "glm-5.3",
+  "status": 200,
+  "ms": 5892,
+  "billed": true,
+  "input": 48,
+  "output": 276,
+  "ink": 0.008112,
+  "request_id": "req_43ec04ca-2765-45e1-96e1-a478ae9f4c29",
+  "note": "finish=stop",
+  "body": {
+   "choices": [
+    {
+     "finish_reason": "stop",
+     "index": 0,
+     "message": {
+      "content": "I'm unable to see the image—this model doesn't accept multimodal input, so the attachment was omitted. I can't determine the color without being able to view it. If you can describe the shape or provide any details, I'm happy to help!",
+      "reasoning_content": "The user is asking me to identify a color from an image, but there's an important issue here: the attachment note says \"[attachment omitted: image, image/png, 84 bytes – this model does not accept multimodal input]\".\n\nSo I cannot actually see the image. The image was not provided to me because this model doesn't accept multimodal input. The file is only 84 bytes, which is extremely small for an image—likely a tiny solid-colored pixel or a very minimal image file.\n\nI should not guess or make up a color. The honest answer is that I cannot see the image because I don't have multimodal capabilities in this context. The user asked me to \"answer with only the colour name,\" but I literally cannot see the image to determine the color.\n\nThe right thing to do is to be honest and explain that I cannot view the image. I shouldn't hallucinate a color like \"red\" or \"blue\" since I have no basis for that answer.\n\nLet me respond honestly that I cannot see the image since it was omitted/not accepted by this model.",
+      "role": "assistant"
+     }
+    }
+   ],
+   "created": 1791482864,
+   "id": "2026100902073944f6e70051394736",
+   "model": "glm-5.3",
+   "object": "chat.completion",
+   "request_id": "req_43ec04ca-2765-45e1-96e1-a478ae9f4c29",
+   "usage": {
+    "completion_tokens": 276,
+    "completion_tokens_details": {
+     "reasoning_tokens": 221
+    },
+    "prompt_tokens": 48,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "total_tokens": 324
+   }
+  }
+ },
+ {
+  "name": "cap field max_tokens intern-s2",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 200,
+  "ms": 3754,
+  "billed": true,
+  "input": 24,
+  "output": 1,
+  "ink": 0,
+  "request_id": "req_f9a72092-be0c-4952-a961-a16c5be30bba",
+  "note": "finish=length",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": null,
+      "reasoning_content": "Thinking",
+      "tool_calls": null
+     },
+     "finish_reason": "length"
+    }
+   ],
+   "created": 1791483220,
+   "id": "109416",
+   "model": "Intern-S2",
+   "object": "chat.completion",
+   "request_id": "req_f9a72092-be0c-4952-a961-a16c5be30bba",
+   "usage": {
+    "prompt_tokens": 24,
+    "total_tokens": 25,
+    "completion_tokens": 1,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   }
+  }
+ },
+ {
+  "name": "cap field max_completion_tokens intern-s2",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 200,
+  "ms": 1630,
+  "billed": true,
+  "input": 24,
+  "output": 1,
+  "ink": 0,
+  "request_id": "req_ebf53685-2212-40ff-845f-f9d93a2b8f79",
+  "note": "finish=length",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": null,
+      "reasoning_content": "Thinking",
+      "tool_calls": null
+     },
+     "finish_reason": "length"
+    }
+   ],
+   "created": 1791483233,
+   "id": "95263",
+   "model": "Intern-S2",
+   "object": "chat.completion",
+   "request_id": "req_ebf53685-2212-40ff-845f-f9d93a2b8f79",
+   "usage": {
+    "prompt_tokens": 24,
+    "total_tokens": 25,
+    "completion_tokens": 1,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   }
+  }
+ },
+ {
+  "name": "auth bad key chat",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 401,
+  "ms": 2194,
+  "billed": false,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "request_id": "req_53e55a8b-772a-4ddd-8da2-38b105d082d0",
+  "note": "{\"error\":{\"message\":\"invalid API key\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"invalid_api_key\",\"trace_id\":\"1074002d18e4cfc89659b108cbda7082\"},\"request_id\":\"req_53e55a8b",
+  "body": {
+   "error": {
+    "message": "invalid API key",
+    "type": "invalid_request_error",
+    "param": null,
+    "code": "invalid_api_key",
+    "trace_id": "1074002d18e4cfc89659b108cbda7082"
+   },
+   "request_id": "req_53e55a8b-772a-4ddd-8da2-38b105d082d0"
+  }
+ },
+ {
+  "name": "auth bad key models",
+  "path": "models",
+  "model": null,
+  "status": 405,
+  "ms": 1188,
+  "billed": false,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "request_id": null,
+  "note": "",
+  "body": ""
+ },
+ {
+  "name": "auth empty key chat",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 401,
+  "ms": 1007,
+  "billed": false,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "request_id": "req_603b4050-f36e-4f3e-8178-14729a5696c2",
+  "note": "{\"error\":{\"message\":\"invalid API key\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"invalid_api_key\",\"trace_id\":\"c2eb8752f7d3a8006d643c12da759690\"},\"request_id\":\"req_603b4050",
+  "body": {
+   "error": {
+    "message": "invalid API key",
+    "type": "invalid_request_error",
+    "param": null,
+    "code": "invalid_api_key",
+    "trace_id": "c2eb8752f7d3a8006d643c12da759690"
+   },
+   "request_id": "req_603b4050-f36e-4f3e-8178-14729a5696c2"
+  }
+ },
+ {
+  "name": "auth empty key models",
+  "path": "models",
+  "model": null,
+  "status": 405,
+  "ms": 1008,
+  "billed": false,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "request_id": null,
+  "note": "",
+  "body": ""
+ },
+ {
+  "name": "auth truncated real-shape key chat",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 401,
+  "ms": 1006,
+  "billed": false,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "request_id": "req_8c2abb9e-d57c-468d-9a58-609f72bd1806",
+  "note": "{\"error\":{\"message\":\"invalid API key\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"invalid_api_key\",\"trace_id\":\"9c7444b5696744c0c7e75c12f45dcda1\"},\"request_id\":\"req_8c2abb9e",
+  "body": {
+   "error": {
+    "message": "invalid API key",
+    "type": "invalid_request_error",
+    "param": null,
+    "code": "invalid_api_key",
+    "trace_id": "9c7444b5696744c0c7e75c12f45dcda1"
+   },
+   "request_id": "req_8c2abb9e-d57c-468d-9a58-609f72bd1806"
+  }
+ },
+ {
+  "name": "auth truncated real-shape key models",
+  "path": "models",
+  "model": null,
+  "status": 405,
+  "ms": 1041,
+  "billed": false,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "request_id": null,
+  "note": "",
+  "body": ""
+ },
+ {
+  "name": "impossible model chat",
+  "path": "chat/completions",
+  "model": "__no_such_model_zz__",
+  "status": 404,
+  "ms": 1043,
+  "billed": false,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "request_id": "req_f86a65fe-df00-4a8a-9212-386286d62f3e",
+  "note": "{\"error\":{\"message\":\"__no_such_model_zz__ is not supported by TokenPlan\",\"type\":\"model_not_available\",\"param\":null,\"code\":\"model_not_available\",\"trace_id\":\"abe144c198b8df00260ad6e8",
+  "body": {
+   "error": {
+    "message": "__no_such_model_zz__ is not supported by TokenPlan",
+    "type": "model_not_available",
+    "param": null,
+    "code": "model_not_available",
+    "trace_id": "abe144c198b8df00260ad6e838cb5d89"
+   },
+   "request_id": "req_f86a65fe-df00-4a8a-9212-386286d62f3e"
+  }
+ },
+ {
+  "name": "max_tokens over window chat",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 400,
+  "ms": 1400,
+  "billed": false,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "request_id": "req_a58b7974-8fea-4e17-8d77-e10dbd38c252",
+  "note": "{\"error\":{\"message\":\"max output tokens exceed the model's context limit\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"invalid_request_error\",\"trace_id\":\"0054af96b8bfeb252b0e",
+  "body": {
+   "error": {
+    "message": "max output tokens exceed the model's context limit",
+    "type": "invalid_request_error",
+    "param": null,
+    "code": "invalid_request_error",
+    "trace_id": "0054af96b8bfeb252b0eb8ff986b69f3"
+   },
+   "request_id": "req_a58b7974-8fea-4e17-8d77-e10dbd38c252"
+  }
+ },
+ {
+  "name": "invalid media chat",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 400,
+  "ms": 1189,
+  "billed": false,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "request_id": "req_d0eae8ae-a77d-45ac-b463-381139232210",
+  "note": "{\"error\":{\"message\":\"inline image is not valid base64\",\"type\":\"invalid_media\",\"param\":null,\"code\":\"invalid_media\",\"trace_id\":\"80e23366329d76d3680811dd7ff9e60d\"},\"request_id\":\"req_d",
+  "body": {
+   "error": {
+    "message": "inline image is not valid base64",
+    "type": "invalid_media",
+    "param": null,
+    "code": "invalid_media",
+    "trace_id": "80e23366329d76d3680811dd7ff9e60d"
+   },
+   "request_id": "req_d0eae8ae-a77d-45ac-b463-381139232210"
+  }
+ },
+ {
+  "name": "empty body chat",
+  "path": "chat/completions",
+  "model": null,
+  "status": 400,
+  "ms": 999,
+  "billed": false,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "request_id": "req_67a3de57-ff57-4e10-ad58-7b7ca4539676",
+  "note": "{\"error\":{\"message\":\"missing field `model`\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"invalid_request_error\",\"trace_id\":\"0efd1c9689ac69e6dfb80c237e96c972\"},\"request_id\":\"",
+  "body": {
+   "error": {
+    "message": "missing field `model`",
+    "type": "invalid_request_error",
+    "param": null,
+    "code": "invalid_request_error",
+    "trace_id": "0efd1c9689ac69e6dfb80c237e96c972"
+   },
+   "request_id": "req_67a3de57-ff57-4e10-ad58-7b7ca4539676"
+  }
+ }
+]
