@@ -336,6 +336,16 @@ different provider's identical-looking message is untouched — asserted against
 another gateway's recorded body), and asserted against pi's **real**
 `isContextOverflow` / `isRetryableAssistantError`, before and after.
 
+One ordering fact shapes the `turn_end` half: pi applies a `message_end`
+replacement **in place on the stored message**
+(`pi-coding-agent/dist/core/agent-session.js:864-877`, 1.1.0), so `turn_end` reads
+the *rewrite*, not the raw body. Substring-matching the rewrite mislabels cases,
+because both the auth and the throttle rewrites quote `quota_exceeded` in order to
+contrast themselves with it — a first version of this plugin classified both as
+"empty balance", and only a test that drives the two hooks in pi's real order caught
+it. The kind is now decided once at `message_end` from the raw body and carried by
+object identity (pitfalls P51).
+
 ## What is verified, and how
 
 Statement of the tool, per the house convention: **typecheck with `tsc`

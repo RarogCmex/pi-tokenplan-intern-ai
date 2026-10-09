@@ -318,11 +318,18 @@ export function clarifyAuthError(errorMessage: string): string | null {
   const parsed = parseGatewayError(errorMessage)!;
   const disabled = parsed.code === "api_key_disabled" || parsed.code === "user_disabled";
   const whitelist = parsed.code === "whitelist_required";
+  // Every branch quotes the gateway's own code verbatim, and that is load-bearing
+  // rather than decorative: pi replaces the finalized message **in place**
+  // (agent-session.js `_replaceMessageInPlace`), so `turn_end` sees this rewrite and
+  // not the raw body — index.ts keys its persistent entry on the code string. A
+  // branch that paraphrased ("the key was disabled") would silently lose its
+  // `turn_end` entry, which is exactly the trap recorded as pitfalls P51.
+  const code = parsed.code ?? "invalid_api_key";
   const reason = whitelist
-    ? "this account is not on the gateway's call whitelist (403 `whitelist_required`)"
+    ? `this account is not on the gateway's call whitelist (403 \`${code}\`)`
     : disabled
-      ? "the key or the account was disabled in the console (403)"
-      : "the key was rejected by the gateway (401 `invalid_api_key`)";
+      ? `the key or the account was disabled in the console (403 \`${code}\`)`
+      : `the key was rejected by the gateway (${parsed.status ?? 401} \`${code}\`)`;
   return (
     `${PROVIDER_ID}: ${reason}. An empty 墨点 balance is a *different* error — HTTP 429 ` +
     "`quota_exceeded` — so this is a credential or permission problem, not a billing one. Keys are " +

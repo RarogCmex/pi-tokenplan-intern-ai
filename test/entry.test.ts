@@ -149,6 +149,71 @@ describe("message_end", () => {
   });
 });
 
+describe("the real hook order: message_end replaces the message in place, then turn_end reads it", () => {
+  /**
+   * pi applies a `message_end` replacement **in place on the stored object**
+   * (`_replaceMessageInPlace`, pi-coding-agent/dist/core/agent-session.js:864-877,
+   * 1.1.0), so `turn_end` sees the rewritten text, not the raw gateway body. A
+   * guard keyed on the raw body — or a classifier that is idempotent by design —
+   * therefore goes quiet at `turn_end`, and a test that feeds `turn_end` the raw
+   * message passes on a dead code path. This drives both hooks in pi's order for
+   * every case that is supposed to produce a persistent entry (pitfalls P51).
+   */
+  function runInPiOrder(rawBody: string, status: number, hasUI = true) {
+    const { pi, handlers } = fakePi();
+    tokenPlanExtension(pi);
+    // The stored message object, mutated in place exactly like pi does.
+    const stored: Record<string, unknown> = {
+      role: "assistant",
+      stopReason: "error",
+      provider: PROVIDER_ID,
+      model: "intern-s2",
+      errorMessage: flattened(status, rawBody),
+    };
+    const endResult = run(handlers, "message_end", { message: stored });
+    if (endResult?.message) Object.assign(stored, { ...endResult.message, ...{}, ...endResult.message });
+    // pi keeps identity: replace the stored object's keys with the replacement's.
+    if (endResult?.message) {
+      for (const key of Object.keys(stored)) delete stored[key];
+      Object.assign(stored, endResult.message);
+    }
+    const turnResult = run(
+      handlers,
+      "turn_end",
+      { outcome: "error", message: stored, entries: [] },
+      { hasUI },
+    );
+    return { rewritten: stored.errorMessage as string, entry: turnResult?.entries?.[0] };
+  }
+
+  test("an exhausted balance still gets its persistent entry after the rewrite", () => {
+    const { rewritten, entry } = runInPiOrder(F.BODY_429_QUOTA_EXCEEDED, 429);
+    assert.match(rewritten, /墨点 quota exceeded/);
+    assert.equal(entry?.customType, `${PROVIDER_ID}-quota-help`);
+  });
+
+  test("every auth code still gets its persistent entry after the rewrite", () => {
+    // The 403 branches are the ones that broke elsewhere: a rewrite that
+    // paraphrases instead of quoting the gateway's code leaves `turn_end` with
+    // nothing to match on.
+    for (const [body, status] of [
+      [F.BODY_401_INVALID_API_KEY_INVALID_API_KEY, 401],
+      [F.BODY_403_API_KEY_DISABLED, 403],
+      [F.BODY_403_WHITELIST_REQUIRED, 403],
+    ] as const) {
+      const { rewritten, entry } = runInPiOrder(body, status);
+      assert.equal(entry?.customType, `${PROVIDER_ID}-auth-help`, `${body.slice(0, 60)} lost its entry`);
+      assert.match(entry.content, /token-plan\/home/);
+      assert.ok(rewritten.length > 0);
+    }
+  });
+
+  test("a case with no persistent entry stays silent in the real order too", () => {
+    const { entry } = runInPiOrder(F.BODY_429_UPSTREAM_REQUEST_REJECTED_CLUSTER_RPM_RATE, 429);
+    assert.equal(entry, undefined);
+  });
+});
+
 describe("turn_end", () => {
   const quotaText = flattened(429, F.BODY_429_QUOTA_EXCEEDED);
   const authText = flattened(401, F.BODY_401_INVALID_API_KEY_INVALID_API_KEY);

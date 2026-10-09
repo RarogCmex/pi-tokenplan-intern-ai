@@ -30,6 +30,38 @@ import { clarifyErrorMessage, shouldClarify } from "./errors.ts";
 import { PROVIDER_ID, resolveBaseUrl } from "./models.ts";
 import { buildTokenPlanProvider } from "./provider.ts";
 
+/**
+ * Which persistent help entry an errored message earned, decided **once** at
+ * `message_end` from the raw gateway body and remembered by object identity.
+ *
+ * Why not re-derive it at `turn_end`: pi applies the `message_end` replacement in
+ * place on the stored message (`_replaceMessageInPlace`,
+ * pi-coding-agent/dist/core/agent-session.js:864-877, pi 1.1.0), so `turn_end` sees
+ * the *rewrite*. Substring-matching the rewrite is a trap in both directions — the
+ * auth rewrite quotes `quota_exceeded` to contrast it, and the throttle rewrite
+ * quotes it to warn against it, so a naive `includes("quota_exceeded")` test labelled
+ * both of them "empty balance" (caught by `test/entry.test.ts`, which drives the two
+ * hooks in pi's real order). Identity survives the in-place replacement, so the
+ * decision made on the raw text is still available later. A WeakMap keeps it from
+ * pinning messages alive.
+ */
+const helpKindByMessage = new WeakMap<object, "quota" | "auth">();
+
+/**
+ * Text fallback for a `turn_end` that was handed a different object than
+ * `message_end` saw (a message restored from the transcript, a host that reorders
+ * the hooks, another extension in the chain). It has to recognise **both** shapes —
+ * the raw gateway body and our own rewrite — and the order is what makes that safe:
+ * the throttle rewrite quotes `quota_exceeded` to warn against retrying it, so it is
+ * excluded first, by the clause only it produces.
+ */
+function helpKindFromText(text: string): "quota" | "auth" | null {
+  if (/rate limit \(HTTP 429/.test(text)) return null; // our throttle rewrite: transient, no entry
+  if (/quota_exceeded|墨点 quota exceeded/.test(text)) return "quota";
+  if (/invalid_api_key|api_key_disabled|user_disabled|whitelist_required/.test(text)) return "auth";
+  return null;
+}
+
 export default function (pi: ExtensionAPI) {
   const baseUrl = resolveBaseUrl();
 
@@ -42,8 +74,14 @@ export default function (pi: ExtensionAPI) {
     const message = event.message;
     if (message.role !== "assistant") return;
     if (!shouldClarify(message)) return;
+    const raw = message.errorMessage ?? "";
+    // Classify on the RAW body, before the rewrite can quote other cases' codes.
+    if (raw.includes("quota_exceeded")) helpKindByMessage.set(message as object, "quota");
+    else if (/invalid_api_key|api_key_disabled|user_disabled|whitelist_required/.test(raw))
+      helpKindByMessage.set(message as object, "auth");
+
     const modelId = (message as { model?: string }).model;
-    const errorMessage = clarifyErrorMessage(message.errorMessage ?? "", modelId, baseUrl);
+    const errorMessage = clarifyErrorMessage(raw, modelId, baseUrl);
     if (!errorMessage) return;
     return { message: { ...message, errorMessage } };
   });
@@ -70,13 +108,10 @@ export default function (pi: ExtensionAPI) {
     if (!shouldClarify(msg)) return;
     const raw = msg.errorMessage ?? "";
     // Only the two "go do something in the console" cases are worth a permanent
-    // entry; a throttle is transient and a routing mistake is already explained
-    // in the bubble.
-    const kind = raw.includes("quota_exceeded")
-      ? "quota"
-      : /invalid_api_key|api_key_disabled|user_disabled|whitelist_required/.test(raw)
-        ? "auth"
-        : null;
+    // entry; a throttle is transient and a routing mistake is already explained in
+    // the bubble. The kind was decided at message_end from the raw body; the text
+    // fallback covers a message that arrived by another route.
+    const kind = helpKindByMessage.get(msg as object) ?? helpKindFromText(raw);
     if (!kind) return;
     const customType = `${PROVIDER_ID}-${kind}-help`;
     if (event.entries.some((e) => (e as { customType?: string }).customType === customType)) return;
