@@ -31,7 +31,12 @@
  *     reported `input_tokens_details.cached_tokens: 17` on a first call.
  */
 
-import type { Model, ModelCost, OpenAICompletionsCompat } from "@earendil-works/pi-ai";
+import type {
+  Model,
+  ModelCost,
+  OpenAICompletionsCompat,
+  OpenAIResponsesCompat,
+} from "@earendil-works/pi-ai";
 import {
   CATALOG,
   PUBLISHED_MAX_TOKENS,
@@ -184,6 +189,84 @@ export const ZERO_COST: ModelCost = { input: 0, output: 0, cacheRead: 0, cacheWr
  *  - supportsMidConvoSystemMessages **false** (default). A leading `system`
  *                          message works; a mid-conversation one was not probed.
  */
+/**
+ * Which surface to serve for the models that have both.
+ *
+ * `responses` (the default) pins every Responses-capable model to
+ * `POST /v1/responses` and leaves the other three on Chat Completions; `chat`
+ * keeps all ten on Chat Completions. The escape hatch exists because the two
+ * routes are not interchangeable in the details — Responses is stateless
+ * (`previous_response_id` → 404), has a 16-token output floor, reports
+ * `status: "incomplete"` instead of `finish_reason: "length"`, and produces
+ * `fc_…`/`rs_…` item ids that a later Chat Completions replay may not accept
+ * (pitfalls T18). One env var is cheaper than a release when one of those bites.
+ */
+export const SURFACE_ENV_VAR = "TOKENPLAN_INTERN_AI_SURFACE";
+
+export type SurfacePreference = "responses" | "chat";
+
+export function resolveSurfacePreference(env: EnvReader = processEnv): SurfacePreference {
+  const raw = env(SURFACE_ENV_VAR)?.trim().toLowerCase();
+  return raw === "chat" || raw === "completions" ? "chat" : "responses";
+}
+
+/**
+ * The wire shape for one catalog entry.
+ *
+ * Responses where the gateway serves it (measured per model on 2026-10-09:
+ * 7 of 10; the other three answer `404 "<id> does not support openai_responses
+ * protocol"`), Chat Completions everywhere else. Chat Completions is the floor,
+ * not the default: it is the only surface all ten models share, so an unknown id
+ * from the live overlay always lands there.
+ */
+export function resolveApi(entry: CatalogEntry, preference: SurfacePreference = "responses"): GatewayApi {
+  return preference === "responses" && entry.surfaces.responses ? "openai-responses" : "openai-completions";
+}
+
+/**
+ * Compatibility flags for `POST /v1/responses`.
+ *
+ * The Responses adapter sends a different set of fields than Completions, and two
+ * of them are unconditional in pi-ai 1.1.0 (`dist/api/openai-responses.js:236-252`):
+ * `store: false` and, whenever a session id exists, `prompt_cache_key`. Neither is
+ * documented by this gateway, so both were probed live before being accepted — see
+ * README § Surfaces. What the flags below suppress is everything else:
+ *
+ *  - supportsLongCacheRetention **false** — this is the switch that would add
+ *    `prompt_cache_retention: "24h"` (`:76-80`). No cache parameter is documented.
+ *  - supportsExplicitPromptCacheMode **false** (the default) — keeps
+ *    `prompt_cache_options` off the wire.
+ *  - supportsStrictMode **false** — strict tool schemas are not documented; the
+ *    chat route was measured accepting `strict: true` and ignoring it, and
+ *    "accepted" is not "honoured".
+ *  - supportsDeveloperRole **false** — the chat route rejects `role: "developer"`
+ *    with HTTP 422 (measured); Responses maps a system prompt to `instructions`
+ *    rather than a role, so this is belt-and-braces.
+ *  - supportsAdditionalTools / supportsToolSearch **false** (defaults) — both are
+ *    OpenAI-side features; enabling them would put `additional_tools` input items
+ *    on the wire.
+ *  - supportsMaxOutputTokens **true** — measured enforced, and with a floor: 8 →
+ *    `400 "field `max_output_tokens` must be at least 16"`. pi clamps to the same
+ *    16 itself (`OPENAI_RESPONSES_MIN_OUTPUT_TOKENS`), so the two agree.
+ *
+ * There is no thinking flag to set: `params.reasoning` and
+ * `params.include = ["reasoning.encrypted_content"]` are emitted only inside
+ * `if (model.reasoning)` (`:267-284`), and every model here has `reasoning: false`.
+ * `previous_response_id` is never sent by this adapter at all — which is what makes
+ * a stateless Responses gateway usable from pi without a payload hook.
+ */
+export const RESPONSES_COMPAT: OpenAIResponsesCompat = {
+  supportsDeveloperRole: false,
+  supportsMidConvoSystemMessages: false,
+  supportsLongCacheRetention: false,
+  supportsStrictMode: false,
+  supportsOpenAIGrammarTools: false,
+  supportsAdditionalTools: false,
+  supportsToolSearch: false,
+  supportsExplicitPromptCacheMode: false,
+  supportsMaxOutputTokens: true,
+};
+
 export const CHAT_COMPAT: OpenAICompletionsCompat = {
   maxTokensField: "max_tokens",
   supportsDeveloperRole: false,
@@ -203,11 +286,17 @@ export const CHAT_COMPAT: OpenAICompletionsCompat = {
 
 export type TokenPlanModel = Model<GatewayApi>;
 
-export function entryToModel(entry: CatalogEntry, baseUrl: string, rate: number): TokenPlanModel {
+export function entryToModel(
+  entry: CatalogEntry,
+  baseUrl: string,
+  rate: number,
+  preference: SurfacePreference = resolveSurfacePreference(),
+): TokenPlanModel {
+  const api = resolveApi(entry, preference);
   return {
     id: entry.id,
     name: entry.name,
-    api: "openai-completions",
+    api,
     provider: PROVIDER_ID,
     baseUrl,
     // No thinking control exists, so no levels are offered and no reasoning
@@ -219,12 +308,19 @@ export function entryToModel(entry: CatalogEntry, baseUrl: string, rate: number)
     cost: toCost(entry.ink, rate),
     contextWindow: entry.contextWindow,
     maxTokens: entry.maxTokens,
-    compat: { ...CHAT_COMPAT },
+    // Each surface gets its own flag set: the two adapters read different
+    // `compat` shapes and different defaults, so sharing one object would either
+    // be a type error or silently carry flags the other adapter never reads.
+    compat: api === "openai-responses" ? { ...RESPONSES_COMPAT } : { ...CHAT_COMPAT },
   };
 }
 
-export function buildModels(baseUrl: string, rate: number = inkPerUsd()): TokenPlanModel[] {
-  return CATALOG.map((entry) => entryToModel(entry, baseUrl, rate));
+export function buildModels(
+  baseUrl: string,
+  rate: number = inkPerUsd(),
+  preference: SurfacePreference = resolveSurfacePreference(),
+): TokenPlanModel[] {
+  return CATALOG.map((entry) => entryToModel(entry, baseUrl, rate, preference));
 }
 
 /**
@@ -262,10 +358,17 @@ export function unknownModelToModel(
       input,
       ink: { hit: 0, miss: 0, out: 0 },
       limitedTimeFree: false,
+      // `responses: false` is deliberate, not a guess: the listing does not
+      // expose which surfaces a model serves, so an unknown id goes to the one
+      // surface all ten known models share. Serving it on Responses would risk a
+      // `404 "<id> does not support openai_responses protocol"` for a model that
+      // works fine on chat.
       surfaces: { chatCompletions: true, responses: false, anthropicMessages: false },
     },
     baseUrl,
     0,
+    // ...and pinned regardless of the operator's preference, for the same reason.
+    "chat",
   );
   // Pin the object so tests can identity-compare against ZERO_COST: an unknown
   // id must never carry a price, not even a converted zero.

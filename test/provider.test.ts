@@ -26,6 +26,9 @@ const unused: ProviderStreams = {
   },
 };
 
+/** One throwing stub for both surfaces: these tests assert wiring, not streaming. */
+const unusedApis = { "openai-completions": unused, "openai-responses": unused };
+
 const LISTING = { object: "list", total_count: 10, data: CATALOG.map((e) => ({ id: e.id, object: "model" })) };
 
 const stub = (status: number, body: unknown = LISTING) =>
@@ -233,7 +236,7 @@ describe("api key auth", () => {
 
 describe("buildTokenPlanProvider", () => {
   test("registers one provider, on the completions surface only", () => {
-    const provider = buildTokenPlanProvider(unused, DEFAULT_BASE_URL, stub(200));
+    const provider = buildTokenPlanProvider(unusedApis, DEFAULT_BASE_URL, stub(200));
     assert.equal(provider.id, PROVIDER_ID);
     assert.equal(provider.name, PROVIDER_NAME);
     assert.equal(provider.baseUrl, DEFAULT_BASE_URL);
@@ -243,26 +246,55 @@ describe("buildTokenPlanProvider", () => {
     assert.equal(typeof provider.filterModels, "undefined", "no entitlement filter in 0.1.0 — see README § Non-goals");
   });
 
-  test("serves the curated catalog synchronously, every model on openai-completions", () => {
-    const provider = buildTokenPlanProvider(unused, DEFAULT_BASE_URL, stub(200));
+  test("serves the curated catalog synchronously, each model pinned to one surface", () => {
+    const provider = buildTokenPlanProvider(unusedApis, DEFAULT_BASE_URL, stub(200));
     const models = provider.getModels();
     assert.equal(models.length, CATALOG.length);
     for (const model of models) {
       assert.equal(model.provider, PROVIDER_ID);
-      assert.equal(model.api, "openai-completions");
       assert.equal(model.baseUrl, DEFAULT_BASE_URL);
+      assert.ok(
+        model.api === "openai-completions" || model.api === "openai-responses",
+        `${model.id}: unexpected api ${model.api}`,
+      );
+      // The pinning must follow the measured support matrix, not a guess.
+      const entry = CATALOG.find((e) => e.id === model.id)!;
+      assert.equal(
+        model.api,
+        entry.surfaces.responses ? "openai-responses" : "openai-completions",
+        `${model.id}: surface does not match the catalog's measured support`,
+      );
     }
+    const responses = models.filter((m) => m.api === "openai-responses").map((m) => m.id);
+    assert.equal(responses.length, 7, `expected seven Responses-capable models, got ${responses.join(", ")}`);
   });
 
   test("carries api-key auth with both a login and a resolve path", () => {
-    const provider = buildTokenPlanProvider(unused, DEFAULT_BASE_URL, stub(200));
+    const provider = buildTokenPlanProvider(unusedApis, DEFAULT_BASE_URL, stub(200));
     assert.ok(provider.auth.apiKey, "api-key auth must be present");
     assert.equal(typeof provider.auth.apiKey!.login, "function");
     assert.equal(typeof provider.auth.apiKey!.resolve, "function");
   });
 
+  test("TOKENPLAN_INTERN_AI_SURFACE=chat moves all ten back to Chat Completions", () => {
+    // The escape hatch: Responses is stateless, has a 16-token output floor and
+    // reports `incomplete` rather than a finish reason, so a one-env-var downgrade
+    // beats a release if one of those bites.
+    const real = process.env.TOKENPLAN_INTERN_AI_SURFACE;
+    process.env.TOKENPLAN_INTERN_AI_SURFACE = "chat";
+    try {
+      const provider = buildTokenPlanProvider(unusedApis, DEFAULT_BASE_URL, stub(200));
+      const models = provider.getModels();
+      assert.equal(models.length, CATALOG.length);
+      for (const model of models) assert.equal(model.api, "openai-completions", model.id);
+    } finally {
+      if (real === undefined) delete process.env.TOKENPLAN_INTERN_AI_SURFACE;
+      else process.env.TOKENPLAN_INTERN_AI_SURFACE = real;
+    }
+  });
+
   test("threads a base URL override through to every model", () => {
-    const provider = buildTokenPlanProvider(unused, "https://mirror.example/v1", stub(200));
+    const provider = buildTokenPlanProvider(unusedApis, "https://mirror.example/v1", stub(200));
     for (const model of provider.getModels()) assert.equal(model.baseUrl, "https://mirror.example/v1");
   });
 });

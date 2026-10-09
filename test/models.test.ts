@@ -15,6 +15,10 @@ import {
   API_KEY_ENV_VARS,
   buildModels,
   CHAT_COMPAT,
+  RESPONSES_COMPAT,
+  resolveApi,
+  resolveSurfacePreference,
+  SURFACE_ENV_VAR,
   DEFAULT_BASE_URL,
   entryToModel,
   guessContext,
@@ -50,14 +54,21 @@ describe("provider identity", () => {
 describe("buildModels", () => {
   const models = buildModels(DEFAULT_BASE_URL);
 
-  test("one chat model per catalog entry, all on the openai-completions surface", () => {
+  test("one chat model per catalog entry, each pinned to a surface it was measured to serve", () => {
     assert.equal(models.length, CATALOG.length);
     for (const model of models) {
-      assert.equal(model.api, "openai-completions");
       assert.equal(model.provider, PROVIDER_ID);
       assert.equal(model.baseUrl, DEFAULT_BASE_URL);
       assert.equal(model.type ?? "chat", "chat");
+      assert.ok(model.api === "openai-completions" || model.api === "openai-responses", model.api);
+      assert.equal(
+        model.api,
+        CATALOG_BY_ID.get(model.id)!.surfaces.responses ? "openai-responses" : "openai-completions",
+        `${model.id}: api must follow the measured support matrix`,
+      );
     }
+    assert.equal(models.filter((m) => m.api === "openai-responses").length, 7);
+    assert.equal(models.filter((m) => m.api === "openai-completions").length, 3);
   });
 
   test("no model claims reasoning, and none carries a thinking level map", () => {
@@ -134,6 +145,62 @@ describe("compat flags", () => {
   });
 });
 
+describe("responses compat flags", () => {
+  test("suppress every cache field that a flag can suppress", () => {
+    // `prompt_cache_retention: "24h"` and `prompt_cache_options` are both gated on
+    // these two flags in pi-ai 1.1.0 (openai-responses.js:76-89).
+    assert.equal(RESPONSES_COMPAT.supportsLongCacheRetention, false);
+    assert.equal(RESPONSES_COMPAT.supportsExplicitPromptCacheMode, false);
+  });
+
+  test("keeps max_output_tokens on, because the route enforces it and has a floor", () => {
+    assert.equal(RESPONSES_COMPAT.supportsMaxOutputTokens, true);
+  });
+
+  test("leaves the OpenAI-side extras off", () => {
+    assert.equal(RESPONSES_COMPAT.supportsStrictMode, false);
+    assert.equal(RESPONSES_COMPAT.supportsOpenAIGrammarTools, false);
+    assert.equal(RESPONSES_COMPAT.supportsAdditionalTools, false);
+    assert.equal(RESPONSES_COMPAT.supportsToolSearch, false);
+    assert.equal(RESPONSES_COMPAT.supportsDeveloperRole, false);
+    assert.equal(RESPONSES_COMPAT.supportsMidConvoSystemMessages, false);
+  });
+
+  test("the two surfaces do not share a compat object", () => {
+    // They are different interfaces: a chat flag on a Responses model is dead
+    // weight, and a Responses flag on a chat model is a type error.
+    const byApi = new Map(buildModels(DEFAULT_BASE_URL).map((m) => [m.id, m]));
+    assert.deepEqual(byApi.get("intern-s2")!.compat, CHAT_COMPAT);
+    assert.deepEqual(byApi.get("Atria-Dawn-Preview")!.compat, RESPONSES_COMPAT);
+    assert.notDeepEqual(CHAT_COMPAT, RESPONSES_COMPAT);
+  });
+});
+
+describe("surface preference", () => {
+  const env = (values: Record<string, string | undefined>) => (name: string) => values[name];
+
+  test("defaults to Responses and accepts an explicit downgrade to chat", () => {
+    assert.equal(resolveSurfacePreference(env({})), "responses");
+    assert.equal(resolveSurfacePreference(env({ [SURFACE_ENV_VAR]: "responses" })), "responses");
+    assert.equal(resolveSurfacePreference(env({ [SURFACE_ENV_VAR]: "chat" })), "chat");
+    assert.equal(resolveSurfacePreference(env({ [SURFACE_ENV_VAR]: "completions" })), "chat");
+    assert.equal(resolveSurfacePreference(env({ [SURFACE_ENV_VAR]: " CHAT " })), "chat");
+    assert.equal(resolveSurfacePreference(env({ [SURFACE_ENV_VAR]: "nonsense" })), "responses");
+  });
+
+  test("resolveApi only ever picks Responses for a model the gateway serves it for", () => {
+    for (const entry of CATALOG) {
+      assert.equal(resolveApi(entry, "responses"), entry.surfaces.responses ? "openai-responses" : "openai-completions", entry.id);
+      assert.equal(resolveApi(entry, "chat"), "openai-completions", entry.id);
+    }
+  });
+
+  test("chat preference moves all ten to Chat Completions", () => {
+    const models = buildModels(DEFAULT_BASE_URL, 0, "chat");
+    for (const model of models) assert.equal(model.api, "openai-completions", model.id);
+  });
+});
+
 describe("currency", () => {
   test("pi gets zeros by default: 墨点 has no published fiat rate", () => {
     assert.equal(inkPerUsd(env({})), 0);
@@ -168,6 +235,10 @@ describe("currency", () => {
 describe("unknown models", () => {
   test("get a conservative window, no price, and no reasoning claim", () => {
     const model = unknownModelToModel("brand-new-model", DEFAULT_BASE_URL);
+    // Unknown ids go to Chat Completions even when the operator prefers Responses:
+    // the listing does not say which surfaces a model serves, and Chat Completions
+    // is the one all ten known models share.
+    assert.equal(model.api, "openai-completions");
     assert.equal(model.id, "brand-new-model");
     assert.equal(model.name, "brand-new-model");
     assert.equal(model.contextWindow, UNKNOWN_MODEL_DEFAULTS.contextWindow);

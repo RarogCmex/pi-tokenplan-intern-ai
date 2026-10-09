@@ -167,22 +167,41 @@ export function tokenPlanApiKeyAuth(
 }
 
 /**
+ * Both wire shapes this provider can serve, keyed by pi's api id.
+ *
+ * Injected from `index.ts` because the adapter factories are the one
+ * pi-runtime-only symbol in the package; everything else here loads under plain
+ * Node, which is what keeps the suite offline.
+ */
+export type TokenPlanApis = {
+  "openai-completions": ProviderStreams;
+  "openai-responses": ProviderStreams;
+};
+
+/**
  * Build the provider.
  *
- * `models` is the curated baseline — always present, never network-dependent.
- * `fetchModels` layers live discovery on top: pi merges the overlay per id,
- * persists it through its own ModelsStore and restores it offline, so a model the
- * platform adds during the beta appears without a plugin release, while a failed
- * listing degrades to the baseline.
+ * `models` is the curated baseline — always present, never network-dependent, and
+ * each entry pinned to exactly one surface by `resolveApi`. `fetchModels` layers
+ * live discovery on top: pi merges the overlay per id, persists it through its own
+ * ModelsStore and restores it offline, so a model the platform adds during the beta
+ * appears without a plugin release, while a failed listing degrades to the
+ * baseline.
  *
- * Only the `openai-completions` surface is registered, although `/v1/responses`
- * and `/v1/messages` both exist and both were verified working on 2026-10-08.
- * The reasoning is in README § Surfaces; the short version is that Chat
- * Completions covers all ten models including tools, and the other two would add
- * a second way to fail without adding a capability.
+ * Both adapters are registered because the catalog is mixed: seven models are
+ * served on `/v1/responses` (measured 2026-10-09) and three only on
+ * `/v1/chat/completions`, which answers `404 "<id> does not support
+ * openai_responses protocol"` for them. A single-surface provider would either
+ * lose those three or give up Responses for the other seven. Pinning one route per
+ * model — rather than letting a stray `api` fall through — is the modelverse
+ * pattern, and it is what makes `TOKENPLAN_INTERN_AI_SURFACE=chat` a one-line
+ * downgrade path.
+ *
+ * The Anthropic surface (`/v1/messages`) is live for all ten and is deliberately
+ * **not** registered: see README § Surfaces.
  */
 export function buildTokenPlanProvider(
-  api: ProviderStreams,
+  apis: TokenPlanApis,
   baseUrl: string = resolveBaseUrl(),
   fetchImpl?: typeof fetch,
 ): Provider<GatewayApi> {
@@ -193,6 +212,6 @@ export function buildTokenPlanProvider(
     auth: { apiKey: tokenPlanApiKeyAuth(baseUrl, fetchImpl) },
     models: buildModels(baseUrl),
     fetchModels: (context) => fetchTokenPlanModels(baseUrl, context),
-    api: { "openai-completions": api },
+    api: { "openai-completions": apis["openai-completions"], "openai-responses": apis["openai-responses"] },
   });
 }

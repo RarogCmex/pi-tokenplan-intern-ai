@@ -4,8 +4,10 @@
  * Registers `tokenplan-intern-ai`: ten chat models behind Shanghai AI
  * Laboratory's Token Plan gateway, priced in 墨点 (ink dots) rather than any fiat
  * currency, with no thinking control of any kind, a live `/v1/models` overlay that
- * reads the gateway's OpenRouter-style listing, and an error layer that separates
- * the two conditions this gateway reports as HTTP 429.
+ * reads the gateway's OpenRouter-style listing, two wire surfaces pinned per model
+ * (Responses where the gateway serves it, Chat Completions where it does not), and
+ * an error layer that separates the two conditions this gateway reports as
+ * HTTP 429.
  *
  * Built and measured on pi 1.1.0 / pi-ai 1.1.0 (2026-10-08).
  *
@@ -22,7 +24,7 @@
 // test/no-network.ts mirrors it for `node --test`. This is the only
 // pi-runtime-only import in the package; everything else lives in modules plain
 // Node can load, which is what makes them testable offline.
-import { openAICompletionsApi } from "@earendil-works/pi-ai";
+import { openAICompletionsApi, openAIResponsesApi } from "@earendil-works/pi-ai";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { clarifyErrorMessage, shouldClarify } from "./errors.ts";
 import { PROVIDER_ID, resolveBaseUrl } from "./models.ts";
@@ -128,5 +130,15 @@ export default function (pi: ExtensionAPI) {
   // and that is fixed where it belongs — `compat.supportsDeveloperRole: false` —
   // rather than by rewriting payloads after pi built them.
 
-  pi.registerProvider(buildTokenPlanProvider(openAICompletionsApi(), baseUrl));
+  // Two adapters, one catalog: seven models are pinned to `/v1/responses` and
+  // three to `/v1/chat/completions` (the gateway answers `404 "<id> does not
+  // support openai_responses protocol"` for those three — measured 2026-10-09).
+  // `TOKENPLAN_INTERN_AI_SURFACE=chat` moves all ten back to Chat Completions
+  // without an edit, which is the escape hatch if a Responses quirk shows up.
+  pi.registerProvider(
+    buildTokenPlanProvider(
+      { "openai-completions": openAICompletionsApi(), "openai-responses": openAIResponsesApi() },
+      baseUrl,
+    ),
+  );
 }

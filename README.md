@@ -12,7 +12,9 @@ as HTTP 429.
 provider id   tokenplan-intern-ai
 base URL      https://discovery-api.intern-ai.org.cn/v1     (OpenAI-compatible)
 api key       TOKENPLAN_INTERN_AI_API_KEY  or  TOKENPLAN_API_KEY  or  /login
-surface       POST /v1/chat/completions                      (the only one registered)
+surfaces      POST /v1/responses         for 7 models (preferred)
+              POST /v1/chat/completions  for the 3 that Responses does not serve
+              (TOKENPLAN_INTERN_AI_SURFACE=chat moves all ten back)
 models        10, three of them 0 墨点 as of 2026-10-08
 built against pi 1.1.0 / pi-ai 1.1.0, Node v26.10.0
 ```
@@ -70,7 +72,10 @@ the model settled it — see "Silent failures" below.
 
 `Responses` / `Anthropic` columns were documented by the platform and then
 **measured per model on 2026-10-09** (`research/probes/surface-matrix-2026-10-09.json`);
-the two agree exactly. Neither column is served by this plugin (see Surfaces).
+the two agree exactly. **Served on**: Responses for the seven marked ✔, Chat
+Completions for the three marked — (which answer `404 "… does not support
+openai_responses protocol"`). The Anthropic column is measured but not served (see
+Surfaces).
 
 One measurement artifact worth knowing before reading anything into that matrix: at
 the 16-token floor most models return only reasoning — Responses answers
@@ -105,6 +110,67 @@ the compaction boundary; publishing the real ceiling would make pi's own request
 fail upstream as soon as the prompt carried a token.
 
 16 384 is also enough room for the reasoning these models do — see below.
+
+## Why Responses is the preferred surface
+
+The operator's call, and the measurements support it — though not for the reason it
+is usually given:
+
+- **Cache accounting actually works there.** Same pi, same session, same class of
+  prompt: on Responses `usage` came back `input: 0, output: 3, cacheRead: 2959` —
+  the whole system prompt a cache hit — while on Chat Completions the equivalent
+  turn reported `input: 3108, cacheRead: 0`, and two identical chat prompts back to
+  back both reported `prompt_tokens_details.cached_tokens: 0`. On the paid models
+  that is the difference between the hit and miss rates in the table above: 2 vs 8
+  墨点/M for GLM-5.3, 0.15 vs 4.5 for DeepSeek-V4-Pro — 4× to 30× on input for an
+  agent re-sending a long prefix every turn. (Caveat, documented by the platform:
+  when an upstream cannot tell hit from miss it bills everything as miss, so this is
+  "reported and billed as cached where the upstream supports it", not a guarantee.)
+- **Structured, item-scoped deltas.** pi's Responses path consumes typed events —
+  `response.output_item.added/done`, `response.output_text.delta`,
+  `response.function_call_arguments.delta/done`, `response.reasoning_text.delta`,
+  `response.reasoning_summary_text.delta`, `response.refusal.delta` — so a client
+  knows which item and which field changed. Chat Completions gives untyped
+  `choices[0].delta` blobs to infer from.
+- **Explicit terminal states.** `response.completed` / `response.incomplete` (with
+  `incomplete_details.reason`) / `response.failed` (with an error object) instead of
+  "the socket closed". This matters *specifically here*: the platform documents that
+  on the chat surface it neither rewrites in-stream errors nor injects
+  `data: [DONE]` — both are left to whichever upstream model happens to serve the
+  call.
+- **A richer compat surface in pi** (`OpenAIResponsesCompat`, ten flags) and it is
+  where OpenAI-side features land first.
+- **Not yet: transport.** A WebSocket transport exists in pi-ai, but only in
+  `openai-codex-responses.js` (the ChatGPT/Codex subscription path — 53 references);
+  `openai-responses.js` has none and streams SSE over HTTP, which is also what this
+  gateway documents (`text/event-stream`). So the efficiency case for a third-party
+  `/v1/responses` gateway is the four points above, not the transport. If WebSocket
+  support spreads to generic Responses adapters, this plugin gets it by re-linking,
+  not by changing code.
+- **Also not available here: server-side state.** `previous_response_id` is
+  documented to 404, so the transcript is re-sent every turn as with chat. pi never
+  emits that field, which is what makes a stateless Responses gateway usable without
+  a payload hook.
+
+Two consequences of serving a mixed catalog, both worth knowing:
+
+- **`status: "incomplete"` is not a failure.** At a small output cap most of these
+  forced thinkers return `output: [reasoning]` with no message item and
+  `incomplete_details.reason` set; the same on the Anthropic surface is
+  `stop_reason: "max_tokens"` with `content: [thinking]`. Measured 2026-10-09: five
+  of the seven Responses models did this at 16 tokens, while `Atria-Dawn-Preview`
+  and `deepseek-v4-pro-0813` reached `completed` with visible text — the control
+  that makes the other five readable.
+- **Switching surfaces mid-session can carry foreign ids.** Responses tool calls
+  arrive as `function_call` items with their own id shape; if a session moves from a
+  Responses model to a Chat Completions model, those ids get replayed into a chat
+  body (pitfalls T18). Not observed failing here, not asserted to work either —
+  recorded as unverified.
+
+Set `TOKENPLAN_INTERN_AI_SURFACE=chat` to move all ten models back to Chat
+Completions without an edit. Unknown ids from the live overlay always go to Chat
+Completions, whichever way the preference points: the listing does not say which
+surfaces a model serves, and chat is the one all ten share.
 
 ## There is no thinking control, and that is measured
 
@@ -179,9 +245,9 @@ because "we didn't look" and "we looked and it isn't there" are different claims
 
 | surface | state | evidence |
 |---|---|---|
-| `POST /v1/chat/completions` | **in use** — the only registered surface | measured 2026-10-08: streaming, tools, images, usage, `finish_reason`, `[DONE]` |
+| `POST /v1/chat/completions` | **in use** — for the three models Responses does not serve | measured 2026-10-08: streaming, tools, images, usage, `finish_reason`, `[DONE]` |
 | `GET /v1/models` (+ `GET /v1/models/{id}`) | **in use** for discovery and key validation | measured 2026-10-08; documented free. The per-id GET returns a byte-identical entry |
-| `POST /v1/responses` | **exists, live for 7 of 10 models, deliberately not registered** | measured 2026-10-09 on all ten: 200 for the seven the docs list, `404 model_not_available` with `"… does not support openai_responses protocol"` for `intern-s2`, `Agents-A1` and `qwen3.8-27b` (each retried after 20 s, so not the transient 404). Shape: `output` carrying `reasoning` and/or `message` items, `usage.output_tokens_details.reasoning_tokens`. Not registered because Chat Completions covers all ten including tools; Responses is stateless (`previous_response_id` → 404) and has an undocumented floor (`max_output_tokens` ≥ 16, measured 400) |
+| `POST /v1/responses` | **in use — the preferred surface**, for the 7 models that serve it | measured 2026-10-09 on all ten: 200 for the seven the docs list, `404 model_not_available` with `"… does not support openai_responses protocol"` for `intern-s2`, `Agents-A1` and `qwen3.8-27b` (each retried after 20 s, so not the transient 404). Then driven through pi's own adapter, live: `output` carrying `reasoning` and/or `message` items, `status: completed`, tools round-tripping as `function_call` items, `usage.output_tokens_details.reasoning_tokens` and `input_tokens_details.cached_tokens`. Stateless (`previous_response_id` → 404) and floored (`max_output_tokens` ≥ 16, measured 400 — pi clamps to the same 16) |
 | `POST /v1/messages` | **exists, live for all 10, deliberately not registered** | measured 2026-10-09 on all ten with `x-api-key` + `anthropic-version: 2023-06-01`: 200 everywhere, native `thinking` / `text` content blocks, `stop_reason`, cache token fields. pi has an Anthropic adapter, so this is a real option — but a second provider id for the same key and models buys nothing today and doubles the error surface |
 | `/v1/completions`, `/v1/embeddings`, `/v1/images/generations`, `/v1/audio/{transcriptions,speech}`, `/v1/rerank`, `/v1/files`, `/v1/batches`, `/v1/key`, `/v1/credits`, `/v1/pricing` | **checked and absent** as of 2026-10-08 | each answers the gateway's route-absent shape: 19 bytes of `text/plain` `404 page not found`, no JSON envelope. There are no non-chat modalities to leave out — the gateway has none |
 | `/api/v1/…`, `/v1/v1/…`, `/`, `/health`, `/version` | **checked and absent** as of 2026-10-08 | same 19-byte 404. One blog claims the OpenAI base is `…/v1/v1`; measured false |
@@ -275,20 +341,22 @@ another gateway's recorded body), and asserted against pi's **real**
 Statement of the tool, per the house convention: **typecheck with `tsc`
 7.1.0-dev.20260823.1 against pi 1.1.0 types; the offline suite (`node --test
 --import ./test/no-network.ts`) green; the live harness (`node live/check.ts`)
-run against the real gateway on 2026-10-08 with all checks passing; and the
-extension loaded in a real pi process.** No claim is made about any other pi
-version.
+run against the real gateway on 2026-10-08 and again on 2026-10-09 after the
+Responses surface was added, all checks passing both times; and the extension
+loaded in a real pi process on both surfaces.** No claim is made about any other pi
+version, and none is made about the Anthropic surface beyond "it answers 200 for all
+ten models".
 
-Recon and probes, 2026-10-08, one account, one key:
+Recon and probes, 2026-10-08 and 2026-10-09, one account, one key:
 
 | | |
 |---|---|
-| calls made | 146 (96 recon + 17 live-harness + 33 surface matrix) |
-| accepted (2xx) | 91 |
-| rejected before inference | 55 |
-| **total spend** | **0.025384 墨点** (≈0.25% of a 10-墨点 grant) |
+| calls made | 156 ledgered (96 recon + 27 live-harness + 33 surface matrix), plus 6 unledgered calls from `research/responses-live.ts` and ~8 real-pi turns, all on 0-墨点 models |
+| accepted (2xx) | 95 |
+| rejected before inference | 61 |
+| **total spend** | **0.025384 墨点** (≈0.25% of a 10-墨点 grant) — unchanged by the Responses work, which ran entirely on a 0-墨点 model |
 | per model | glm-5.3 0.010528 · deepseek-v4-pro-0813 0.008887 · minimax-m3 0.001991 · kimi-k2.6 0.001850 · deepseek-v4-flash-vision 0.001111 · deepseek-v4-flash-0731 0.000568 · qwen3.8-27b 0.000448 · intern-s2 / Agents-A1 / Atria-Dawn-Preview 0.000000 |
-| dates | recon, live harness and docs mirror 2026-10-08; surface matrix 2026-10-09 |
+| dates | recon, live harness and docs mirror 2026-10-08; surface matrix, Responses payload probe and Responses live checks 2026-10-09 |
 | evidence | `research/probes/ledger-2026-10-08.json`, `research/probes/live-ledger-2026-10-08.json` |
 | raw bodies | `research/probes/2026-10-08-*.json` (listing + all ten per-model GETs) |
 | platform docs | `research/tokenplan-doc/` — 19 markdown files mirrored from the CDN URLs hardcoded in the console SPA bundle |
@@ -303,19 +371,34 @@ account are in a separate, clearly labelled section of that file.
 Live checks (`npm run live`), all passing on 2026-10-08:
 
 ```
-A  GET /v1/models accepts the key and still covers the catalog        (free)
-B  the key-validity oracle: impossible id → 404, bad key → 401        (free)
-C  max_tokens above the window is refused, and is not called overflow (free)
-D  an over-window prompt is refused, and the rewrite is what makes pi
-   compact — with the control showing pi does not recognise it raw     (free)
-E  a real streaming turn through pi's adapter on a 0-墨点 model         (0 墨点)
-F  a tool round-trip: stopReason toolUse, real JSON arguments          (0 墨点)
-G  quota_exceeded classification, against the documented body — not
-   verifiable live without emptying the account                        (no call)
-H  a bad key becomes a readable, non-retryable sentence               (free)
-I  the cheapest paid model answers, and the 墨点 math matches          (0.000136 墨点)
-   → skipped unless LIVE_ALLOW_PAID=1
+A   GET /v1/models accepts the key and still covers the catalog      (free)
+B   the key-validity oracle: impossible id → 404, bad key → 401      (free)
+C   max_tokens above the window is refused, not called overflow      (free)
+D   an over-window prompt is refused, and the rewrite is what makes
+    pi compact — with the control showing pi does not recognise it
+    raw                                                              (free)
+E   a streaming turn through pi's completions adapter, 0-墨点 model    (0 墨点)
+J   a streaming turn through pi's RESPONSES adapter on
+    Atria-Dawn-Preview: `input`, `max_output_tokens` ≥ 16, no
+    forbidden field, cache-hit usage reported                        (0 墨点)
+F   a tool round-trip on chat: stopReason toolUse, real JSON args    (0 墨点)
+F2  a tool round-trip on Responses: flat tool schema,
+    function_call items                                              (0 墨点)
+G   quota_exceeded classification, against the documented body — not
+    verifiable live without emptying the account                     (no call)
+H   a bad key becomes a readable, non-retryable sentence             (free)
+I   the cheapest paid model answers, and the 墨点 math matches        (0.000136 墨点)
+    → skipped unless LIVE_ALLOW_PAID=1
 ```
+
+Both surfaces are driven through **pi's own adapters**, not raw HTTP, so the check
+exercises the model objects and compat flags the plugin actually ships. Check J also
+asserts what pi emits unconditionally on the Responses route and this gateway does
+not document — `store: false` always, `prompt_cache_key` whenever a session id
+exists — because both were sent to the live route on a 0-墨点 model first
+(`research/responses-live.ts`, 2026-10-09: HTTP 200, `status: completed`, each
+field also sent in isolation as a control). That is why they are asserted *present*
+rather than stripped by a payload hook.
 
 Cost bounds in the harness, all client-side, because no rejection is guaranteed:
 `max_tokens` ≤ `LIVE_MAX_TOKENS` (64; 512 for the tool check, because a forced
@@ -342,7 +425,15 @@ sha256 was compared before and after: unchanged). All calls on 0-墨点 models.
   the reasoning is visible to the user even though `reasoning: false`, and the
   currency policy shows up as the intended "$0.00, unknown price".
 - **A tool-using agent turn completed**: asked to read a file with the `read`
-  tool, the model called it and reported the exact contents.
+  tool, the model called it and reported the exact contents — on **both** surfaces
+  (`intern-s2` on chat, `Atria-Dawn-Preview` on Responses; the Responses turn was
+  re-run on 2026-10-09 after that surface was added).
+- **A Responses model reports `api: "openai-responses"` in its own messages**:
+  `pi -p --mode json --model tokenplan-intern-ai/Atria-Dawn-Preview` returned
+  `api: openai-responses`, `stopReason: stop`, `usage {input: 0, output: 3,
+  cacheRead: 2959}`, while the same run against `intern-s2` returned
+  `api: openai-completions` and `cacheRead: 0`. That pair is the cache-accounting
+  measurement quoted in "Why Responses is the preferred surface".
 - **The error path in print mode** printed the full rewritten auth sentence —
   including the console link, the `/login` instruction and the `trace_id` — and
   `pi -p` still printed it. (A `turn_end` entry appended after an errored
@@ -383,14 +474,22 @@ Each of these is a decision with a reason, not an oversight:
   that can transiently disagree with the chat route (measured: the Atria 404
   window) risks hiding models that work. If a real key with partial entitlement
   shows up, the modelverse grant-cache pattern is the way to add it.
-- **No `before_provider_request` payload hook.** Every shape pi 1.1.0 produces was
-  probed and accepted: user turns as parts arrays, blank tool results (pi replaces
-  them with `(no tool output)` anyway), tool results without `name`, a user turn
-  directly after a tool result, replayed assistant messages carrying
-  `reasoning_content`, and image parts **without** `detail` — which the docs call
-  required and measurement says is not. `test/entry.test.ts` asserts the hook is
-  absent, so adding one has to be a deliberate act.
-- **No Responses or Anthropic registration** (see Surfaces).
+- **No `before_provider_request` payload hook**, on either surface. Every shape pi
+  1.1.0 produces was probed and accepted: user turns as parts arrays, blank tool
+  results (pi replaces them with `(no tool output)` anyway), tool results without
+  `name`, a user turn directly after a tool result, replayed assistant messages
+  carrying `reasoning_content`, image parts **without** `detail` (which the docs call
+  required and measurement says is not), and on Responses a `system`-role input item
+  rather than `instructions`, plus the unsuppressible `store: false` and
+  `prompt_cache_key`. `test/entry.test.ts` asserts the hook is absent, so adding one
+  has to be a deliberate act.
+- **No Anthropic Messages registration**, although it is live for all ten models
+  (measured 2026-10-09). Responses now covers the seven models that have it and
+  Chat Completions the other three, so a third surface would add a second key
+  header convention (`x-api-key` + `anthropic-version`), a second error envelope
+  with no `error.code`, and a second streaming dialect — for no capability the other
+  two do not already serve. If a future need appears (a model served *only* on
+  Messages), `pi-modelverse` is the pattern for three surfaces on one key.
 - **No cache declaration, no transport layer, no key pool, no i18n, no persisted
   stores.** One key, one surface, one shared balance — a pool would add nothing
   (RPM/TPM are merged per account) and a transport layer has no failure to fix yet.

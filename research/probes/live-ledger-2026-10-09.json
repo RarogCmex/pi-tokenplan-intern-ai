@@ -1,0 +1,122 @@
+[
+ {
+  "check": "A listing",
+  "model": null,
+  "status": 200,
+  "billed": false,
+  "input": 0,
+  "output": 0,
+  "cacheRead": 0,
+  "aborted": false,
+  "note": "10 ids",
+  "ink": 0
+ },
+ {
+  "check": "B1 impossible model id",
+  "model": "__pi_live_no_such_model__",
+  "status": 404,
+  "billed": false,
+  "input": 0,
+  "output": 0,
+  "cacheRead": 0,
+  "aborted": false,
+  "note": "{\"error\":{\"message\":\"__pi_live_no_such_model__ is not supported by TokenPlan\",\"type\":\"model_not_available\",\"param\":null,\"code\":\"model_not_available\",\"trace_id\":",
+  "ink": 0
+ },
+ {
+  "check": "B2 bad key",
+  "model": "intern-s2",
+  "status": 401,
+  "billed": false,
+  "input": 0,
+  "output": 0,
+  "cacheRead": 0,
+  "aborted": false,
+  "note": "{\"error\":{\"message\":\"invalid API key\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"invalid_api_key\",\"trace_id\":\"196b62a53af85714df53798030695636\"},\"reque",
+  "ink": 0
+ },
+ {
+  "check": "C max_tokens over window",
+  "model": "intern-s2",
+  "status": 400,
+  "billed": false,
+  "input": 0,
+  "output": 0,
+  "cacheRead": 0,
+  "aborted": false,
+  "note": "{\"error\":{\"message\":\"max output tokens exceed the model's context limit\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"invalid_request_error\",\"trace_id\":\"",
+  "ink": 0
+ },
+ {
+  "check": "D oversized prompt",
+  "model": "intern-s2",
+  "status": 400,
+  "billed": false,
+  "input": 0,
+  "output": 0,
+  "cacheRead": 0,
+  "aborted": false,
+  "note": "{\"error\":{\"message\":\"estimated input tokens exceed the model's context limit\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"invalid_request_error\",\"trace_",
+  "ink": 0
+ },
+ {
+  "check": "E streaming (chat)",
+  "model": "intern-s2",
+  "status": 200,
+  "billed": true,
+  "input": 31,
+  "output": 64,
+  "cacheRead": 0,
+  "aborted": false,
+  "note": "stop=length chars=215",
+  "ink": 0
+ },
+ {
+  "check": "J responses",
+  "model": "Atria-Dawn-Preview",
+  "status": 200,
+  "billed": true,
+  "input": 0,
+  "output": 3,
+  "cacheRead": 29,
+  "aborted": false,
+  "note": "stop=stop chars=2",
+  "ink": 0
+ },
+ {
+  "check": "F tool call",
+  "model": "intern-s2",
+  "status": 200,
+  "billed": true,
+  "input": 328,
+  "output": 146,
+  "cacheRead": 0,
+  "aborted": false,
+  "note": "stop=toolUse chars=475",
+  "ink": 0
+ },
+ {
+  "check": "F2 tool call (responses)",
+  "model": "Atria-Dawn-Preview",
+  "status": 200,
+  "billed": true,
+  "input": 0,
+  "output": 38,
+  "cacheRead": 209,
+  "aborted": false,
+  "note": "stop=toolUse chars=116",
+  "ink": 0
+ },
+ {
+  "check": "H bad key",
+  "model": "intern-s2",
+  "status": 401,
+  "billed": false,
+  "input": 0,
+  "output": 0,
+  "cacheRead": 0,
+  "aborted": false,
+  "note": "{\"error\":{\"message\":\"invalid API key\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"invalid_api_key\",\"trace_id\":\"a407ce5ee300749b1bdf3ca353ab87ac\"},\"reque",
+  "ink": 0
+ }
+]

@@ -1,47 +1,58 @@
 /**
- * Wire-format tests.
+ * Wire-format tests — for **both** surfaces this provider serves.
  *
- * These drive pi's real `openai-completions` adapter — the same
- * `openAICompletionsApi()` `index.ts` registers — and capture the request body
- * through `onPayload`. Nothing touches the network: the injected `fetch` records
- * the URL and throws.
+ * These drive pi's real adapters (`openAICompletionsApi()` and
+ * `openAIResponsesApi()`, the same two `index.ts` registers) and capture the
+ * request body through `onPayload`. Nothing touches the network: the injected
+ * `fetch` records the URL and throws.
  *
  * This is the test that matters most for this gateway, because its documentation
  * forbids a whole family of request fields ("不支持通过请求参数开启、关闭或调整模型思考强度
  * … 请不要传入这类参数") and measurement showed the gateway **accepts and ignores**
  * every one of them rather than rejecting them. A forbidden field therefore
- * produces no error, no log line and no visible symptom — it just silently does
- * nothing while pi believes it set a thinking level. Only the outgoing bytes can
- * prove it is absent, so the bytes are what this file asserts.
+ * produces no error, no log line and no visible symptom — only the outgoing bytes
+ * can prove it is absent.
+ *
+ * Seven of the ten models are pinned to `/v1/responses` and three to
+ * `/v1/chat/completions` (measured 2026-10-09), so most assertions run per surface:
+ * the two adapters build different bodies (`messages` vs `input`, `max_tokens` vs
+ * `max_output_tokens`), read different `compat` shapes, and have different fields
+ * that pi emits unconditionally.
  */
 
 import assert from "node:assert/strict";
 import test, { describe, afterEach } from "node:test";
 import { openAICompletionsApi } from "@earendil-works/pi-ai/api/openai-completions.lazy";
+import { openAIResponsesApi } from "@earendil-works/pi-ai/api/openai-responses.lazy";
 import {
   normalizeContext,
   Type,
   type AssistantMessage,
   type Context,
   type Model,
+  type ProviderStreams,
   type ThinkingLevel,
   type Tool,
   type ToolResultMessage,
   type TranscriptContext,
   type Usage,
 } from "@earendil-works/pi-ai";
-import { CATALOG, CATALOG_BY_ID } from "../catalog.ts";
+import { CATALOG, CATALOG_BY_ID, RESPONSES_MIN_OUTPUT_TOKENS } from "../catalog.ts";
 import { buildModels, DEFAULT_BASE_URL, PROVIDER_ID } from "../models.ts";
 
-const api = openAICompletionsApi();
-const ALL_MODELS = buildModels(DEFAULT_BASE_URL);
+const APIS: Record<string, ProviderStreams> = {
+  "openai-completions": openAICompletionsApi(),
+  "openai-responses": openAIResponsesApi(),
+};
 
-/** Every thinking state pi can be in. This gateway has no thinking control, so
- *  all seven must produce byte-identical (thinking-free) requests.
- *
- * `undefined` is the "off" case, and it has to be spelled that way: pi 1.1.0's
- * `ThinkingLevel` is the six named levels only ("off" lives in the separate
- * `ModelThinkingLevel`), so `ApiStreamOptions.reasoning` cannot carry it. */
+const ALL_MODELS = buildModels(DEFAULT_BASE_URL);
+const RESPONSES_MODELS = ALL_MODELS.filter((m) => m.api === "openai-responses");
+const CHAT_MODELS = ALL_MODELS.filter((m) => m.api === "openai-completions");
+
+/** Every thinking state pi can be in. `undefined` is the "off" case and has to be
+ *  spelled that way: pi 1.1.0's `ThinkingLevel` is the six named levels only
+ *  ("off" lives in `ModelThinkingLevel`), so `ApiStreamOptions.reasoning` cannot
+ *  carry it. */
 const THINKING_LEVELS: (ThinkingLevel | undefined)[] = [
   undefined,
   "minimal",
@@ -52,11 +63,8 @@ const THINKING_LEVELS: (ThinkingLevel | undefined)[] = [
   "max",
 ];
 
-/** Fields the platform's docs forbid or never mention, and that measurement
- *  showed are accepted-and-ignored. If any of these reaches the wire, a user's
- *  `--thinking` setting or pi's cache machinery is doing something the gateway
- *  will silently drop. */
-const FORBIDDEN_FIELDS = [
+/** Fields the platform's docs forbid or never mention, on **both** surfaces. */
+const FORBIDDEN_BOTH = [
   // thinking, in every spelling pi-ai knows (openai, openrouter, deepseek,
   // together, baseten, zai, qwen, chat-template, string-thinking, ant-ling)
   "reasoning",
@@ -69,19 +77,22 @@ const FORBIDDEN_FIELDS = [
   "thinking_budget",
   "thinking_token_budget",
   "thinking_budget_tokens",
-  // Responses-only fields, listed because a future build might register that
-  // surface and the docs reject `previous_response_id` with a 404
+  // Responses-only, listed for both because a mixed catalog is exactly where a
+  // stray field shows up: the gateway 404s `previous_response_id` by design
   "previous_response_id",
   "include",
-  // undocumented / ignored, suppressed via compat flags
-  "store",
-  "prompt_cache_key",
+  // undocumented / ignored
   "prompt_cache_retention",
+  "prompt_cache_options",
   "service_tier",
   "priority",
-  // the auto-detected default cap field; the docs specify max_tokens
-  "max_completion_tokens",
 ] as const;
+
+/** Additionally forbidden on the chat surface. */
+const FORBIDDEN_CHAT = ["max_completion_tokens", "store", "prompt_cache_key"] as const;
+
+/** Additionally forbidden on the Responses surface. */
+const FORBIDDEN_RESPONSES = ["max_tokens", "messages"] as const;
 
 const weatherTool: Tool = {
   name: "get_weather",
@@ -98,10 +109,10 @@ const ZERO_USAGE: Usage = {
   cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
 };
 
-function model(id: string): Model<"openai-completions"> {
+function model(id: string): Model<"openai-completions" | "openai-responses"> {
   const found = ALL_MODELS.find((m) => m.id === id);
   assert.ok(found, `${id} missing from buildModels()`);
-  return found as Model<"openai-completions">;
+  return found as Model<"openai-completions" | "openai-responses">;
 }
 
 function simpleContext(overrides: Partial<Context> = {}): TranscriptContext {
@@ -114,7 +125,7 @@ function simpleContext(overrides: Partial<Context> = {}): TranscriptContext {
 
 /** A transcript shaped like a real agent turn ending in a tool result: the only
  *  way to see the bytes pi sends for `tool` and replayed-assistant messages. */
-function toolTranscript(options: {
+function toolTranscript(target: Model<string>, options: {
   toolResultText?: string;
   assistantThinking?: string;
   tools?: Tool[];
@@ -124,9 +135,7 @@ function toolTranscript(options: {
     content.push({
       type: "thinking",
       thinking: options.assistantThinking,
-      // The signature pi-ai records when it parsed `reasoning_content` off the
-      // wire; it is what makes pi replay the reasoning under the same field.
-      thinkingSignature: "reasoning_content",
+      thinkingSignature: target.api === "openai-responses" ? "reasoning.encrypted" : "reasoning_content",
     } as never);
   }
   content.push({
@@ -138,9 +147,9 @@ function toolTranscript(options: {
   const assistant = {
     role: "assistant",
     content,
-    api: "openai-completions",
+    api: target.api,
     provider: PROVIDER_ID,
-    model: "intern-s2",
+    model: target.id,
     usage: ZERO_USAGE,
     stopReason: "toolUse",
     timestamp: Date.now(),
@@ -172,10 +181,11 @@ afterEach(() => {
 });
 
 /** Run a stream to its (expected) blocked-fetch failure and return the body pi
- *  built. JSON round-tripped on purpose: pi assigns several fields the literal
- *  value `undefined`, so a `key in body` check would lie about the wire bytes. */
+ *  built, via the adapter that model is actually pinned to. JSON round-tripped on
+ *  purpose: pi assigns several fields the literal value `undefined`, so a
+ *  `key in body` check would lie about the wire bytes. */
 async function capture(
-  target: Model<"openai-completions">,
+  target: Model<string>,
   options: {
     reasoning?: ThinkingLevel;
     maxTokens?: number;
@@ -198,14 +208,16 @@ async function capture(
         })
       : simpleContext({ tools: options.tools }));
 
-  const stream = api.streamSimple(target, ctx, {
+  const api = APIS[target.api];
+  assert.ok(api, `no adapter registered for ${target.api}`);
+  const stream = api.streamSimple(target as never, ctx, {
     apiKey: "sk_test",
     reasoning: options.reasoning,
     maxTokens: options.maxTokens ?? 16_384,
     cacheRetention: options.cacheRetention,
     sessionId: options.sessionId,
     onPayload: (body: unknown) => {
-      payload = body as Record<string, any>;
+      payload = JSON.parse(JSON.stringify(body)) as Record<string, any>;
       return undefined;
     },
     fetch: ((url: unknown) => {
@@ -219,48 +231,57 @@ async function capture(
   }
 
   assert.ok(payload, "adapter never built a request payload");
-  return JSON.parse(JSON.stringify(payload));
+  return payload as Record<string, any>;
 }
 
-describe("request shape common to every model", () => {
+function assertNoForbidden(body: Record<string, any>, surface: string, label: string): void {
+  const forbidden = surface === "openai-responses" ? [...FORBIDDEN_BOTH, ...FORBIDDEN_RESPONSES] : [...FORBIDDEN_BOTH, ...FORBIDDEN_CHAT];
+  for (const field of forbidden) {
+    assert.equal(field in body, false, `${label}: ${field} must not reach the wire`);
+  }
+}
+
+describe("surface routing", () => {
+  test("seven models on Responses, three on Chat Completions, matching the measured matrix", () => {
+    assert.equal(RESPONSES_MODELS.length, 7);
+    assert.equal(CHAT_MODELS.length, 3);
+    assert.deepEqual(
+      CHAT_MODELS.map((m) => m.id).sort(),
+      ["Agents-A1", "intern-s2", "qwen3.8-27b"],
+    );
+    for (const m of ALL_MODELS) {
+      assert.equal(
+        m.api,
+        CATALOG_BY_ID.get(m.id)!.surfaces.responses ? "openai-responses" : "openai-completions",
+        m.id,
+      );
+    }
+  });
+});
+
+describe("chat surface: request shape", () => {
+  const target = model("intern-s2");
+
   test("posts to <base>/chat/completions", async () => {
-    await capture(model("intern-s2"));
+    await capture(target);
     assert.equal(requestedUrl, `${DEFAULT_BASE_URL}/chat/completions`);
   });
 
-  test("streams, and asks for usage in the stream", async () => {
-    const body = await capture(model("intern-s2"));
+  test("streams, asks for usage in the stream, and caps with max_tokens", async () => {
+    const body = await capture(target, { maxTokens: 4096 });
     assert.equal(body.stream, true);
     assert.deepEqual(body.stream_options, { include_usage: true });
-  });
-
-  test("uses max_tokens, not the auto-detected max_completion_tokens", async () => {
-    const body = await capture(model("intern-s2"), { maxTokens: 4096 });
     assert.equal(body.max_tokens, 4096);
     assert.equal("max_completion_tokens" in body, false);
   });
 
-  test("sends no forbidden field on a plain turn", async () => {
-    const body = await capture(model("intern-s2"));
-    for (const field of FORBIDDEN_FIELDS) {
-      assert.equal(field in body, false, `${field} must not reach the wire`);
-    }
-  });
-
-  test("sends no forbidden field even with a session id and a long cache retention", async () => {
-    // The two options that make pi emit prompt_cache_key / prompt_cache_retention
-    // on other providers.
-    const body = await capture(model("intern-s2"), {
-      sessionId: "session-123",
-      cacheRetention: "long",
-    });
-    for (const field of FORBIDDEN_FIELDS) {
-      assert.equal(field in body, false, `${field} must not reach the wire`);
-    }
+  test("sends no forbidden field, even with a session id and a long cache retention", async () => {
+    const body = await capture(target, { sessionId: "session-123", cacheRetention: "long" });
+    assertNoForbidden(body, target.api, "chat + session + long retention");
   });
 
   test("uses the system role, never developer", async () => {
-    const body = await capture(model("intern-s2"));
+    const body = await capture(target);
     assert.equal(body.messages[0].role, "system");
     assert.equal(body.messages[0].content, "You are pi, a coding agent.");
     assert.equal(
@@ -270,27 +291,147 @@ describe("request shape common to every model", () => {
   });
 
   test("sends plain function tools with no strict flag", async () => {
-    const body = await capture(model("intern-s2"), { tools: [weatherTool] });
+    const body = await capture(target, { tools: [weatherTool] });
     assert.equal(body.tools.length, 1);
-    const fn = body.tools[0].function;
     assert.equal(body.tools[0].type, "function");
-    assert.equal(fn.name, "get_weather");
-    assert.deepEqual(fn.parameters.properties.city, { type: "string", description: "City name" });
-    assert.equal("strict" in fn, false, "strict JSON-schema tools are not documented here");
+    assert.equal(body.tools[0].function.name, "get_weather");
+    assert.deepEqual(body.tools[0].function.parameters.properties.city, {
+      type: "string",
+      description: "City name",
+    });
+    assert.equal("strict" in body.tools[0].function, false);
+  });
+
+  test("a tool result becomes role=tool with tool_call_id and a string content", async () => {
+    const body = await capture(target, { transcript: toolTranscript(target) });
+    const tool = body.messages.find((m: any) => m.role === "tool");
+    assert.ok(tool, "no tool message on the wire");
+    assert.equal(tool.tool_call_id, "call_1");
+    assert.equal(tool.content, '{"temp_c":21}');
+  });
+
+  test("a blank tool result never reaches the wire empty — pi substitutes a placeholder", async () => {
+    // Two other gateways in this family reject `content: ""` on a tool message and
+    // one then poisoned every later request in the session. Here the trap cannot
+    // fire, for two independent reasons, and both are worth pinning: pi-ai itself
+    // replaces an empty tool result with "(no tool output)" before the request is
+    // built, and the gateway accepted a genuinely blank one when it was sent by
+    // raw HTTP (2026-10-08, HTTP 200, finish_reason stop).
+    const body = await capture(target, { transcript: toolTranscript(target, { toolResultText: "" }) });
+    const tool = body.messages.find((m: any) => m.role === "tool");
+    assert.equal(tool.content, "(no tool output)");
+  });
+
+  test("a replayed assistant turn keeps its tool call and its reasoning field", async () => {
+    const body = await capture(target, {
+      transcript: toolTranscript(target, { assistantThinking: "The user asked about Paris." }),
+    });
+    const assistant = body.messages.find((m: any) => m.role === "assistant");
+    assert.equal(assistant.tool_calls[0].id, "call_1");
+    assert.equal(assistant.tool_calls[0].function.name, "get_weather");
+    assert.equal(assistant.tool_calls[0].function.arguments, '{"city":"Paris"}');
+    assert.equal(assistant.reasoning_content, "The user asked about Paris.");
+    assert.equal("reasoning" in assistant, false);
+  });
+
+  test("a user turn arrives as a parts array and passes through untouched", async () => {
+    // pi sends `content: [{type:"text",…}]` for agent turns. Sarvam's gateway 400s
+    // on that shape and needs a payload hook; this one was measured accepting it
+    // (HTTP 200, same token count as the string form), which is why index.ts
+    // registers no before_provider_request hook at all.
+    const body = await capture(target, { userContent: [{ type: "text", text: "Say hi." }] });
+    const user = body.messages.find((m: any) => m.role === "user");
+    assert.deepEqual(user.content, [{ type: "text", text: "Say hi." }]);
+  });
+});
+
+describe("responses surface: request shape", () => {
+  const target = model("Atria-Dawn-Preview");
+
+  test("posts to <base>/responses", async () => {
+    await capture(target);
+    assert.equal(requestedUrl, `${DEFAULT_BASE_URL}/responses`);
+  });
+
+  test("uses input, not messages, and max_output_tokens, not max_tokens", async () => {
+    const body = await capture(target, { maxTokens: 4096 });
+    assert.ok(Array.isArray(body.input), "Responses takes `input`");
+    assert.equal("messages" in body, false);
+    assert.equal(body.max_output_tokens, 4096);
+    assert.equal("max_tokens" in body, false);
+    assert.equal(body.stream, true);
+  });
+
+  test("never sends previous_response_id — this gateway 404s it by design", async () => {
+    // The route is documented stateless: passing `previous_response_id` returns
+    // HTTP 404 rather than resuming. pi-ai's Responses adapter does not emit it at
+    // all, which is what makes a stateless gateway usable without a payload hook.
+    const body = await capture(target, { sessionId: "session-123", cacheRetention: "long" });
+    assert.equal("previous_response_id" in body, false);
+    assertNoForbidden(body, target.api, "responses + session + long retention");
+  });
+
+  test("clamps max_output_tokens to the route's measured floor of 16", async () => {
+    // Measured 2026-10-08: `max_output_tokens: 8` → 400 "field `max_output_tokens`
+    // must be at least 16". pi clamps to the same 16 itself
+    // (OPENAI_RESPONSES_MIN_OUTPUT_TOKENS), so a small request cannot trip it — the
+    // chat route has no such floor, which is the asymmetry worth pinning.
+    const body = await capture(target, { maxTokens: 1 });
+    assert.equal(body.max_output_tokens, RESPONSES_MIN_OUTPUT_TOKENS);
+    assert.equal(RESPONSES_MIN_OUTPUT_TOKENS, 16);
+  });
+
+  test("carries the two fields pi emits unconditionally, both measured accepted", async () => {
+    // `store: false` is not suppressible by any compat flag
+    // (pi-ai 1.1.0 openai-responses.js:242), and `prompt_cache_key` is sent
+    // whenever a session id exists and cache retention is not "none". Neither is
+    // documented by this platform, so both were sent to the live route on a 0-墨点
+    // model on 2026-10-09: HTTP 200 each, `status: completed`. That is why they are
+    // asserted present rather than stripped by a hook.
+    const withSession = await capture(target, { sessionId: "session-123" });
+    assert.equal(withSession.store, false);
+    assert.equal(withSession.prompt_cache_key, "session-123");
+    const plain = await capture(target);
+    assert.equal(plain.store, false);
+    assert.equal("prompt_cache_key" in plain, false, "no session id, so no cache key");
+  });
+
+  test("puts the system prompt in a system-role input item and text in input_text parts", async () => {
+    const body = await capture(target);
+    assert.equal(body.input[0].role, "system");
+    assert.equal(body.input[0].content, "You are pi, a coding agent.");
+    const user = body.input.find((m: any) => m.role === "user");
+    assert.deepEqual(user.content, [{ type: "input_text", text: "Say hi." }]);
+  });
+
+  test("sends Responses-shaped function tools with no strict flag", async () => {
+    const body = await capture(target, { tools: [weatherTool] });
+    const tool = body.tools[0];
+    assert.equal(tool.type, "function");
+    assert.equal(tool.name, "get_weather", "Responses tools are flat, not nested under `function`");
+    assert.equal("function" in tool, false);
+    assert.equal("strict" in tool, false);
+  });
+
+  test("a tool result becomes a function_call_output item", async () => {
+    const body = await capture(target, { transcript: toolTranscript(target) });
+    const kinds = body.input.flatMap((item: any) => (Array.isArray(item) ? item : [item])).map((i: any) => i?.type ?? i?.role);
+    assert.ok(kinds.includes("function_call_output"), `no function_call_output in ${JSON.stringify(kinds)}`);
+    assert.equal(kinds.includes("tool"), false, "chat-shaped tool messages must not leak onto this surface");
   });
 });
 
 describe("the whole catalog × every thinking level emits no thinking parameter", () => {
   for (const entry of CATALOG) {
-    test(`${entry.id}: identical, thinking-free bytes at all seven levels`, async () => {
+    test(`${entry.id} (${entry.surfaces.responses ? "responses" : "chat"}): identical, thinking-free bytes at all seven levels`, async () => {
+      const target = model(entry.id);
       const bodies: string[] = [];
       for (const level of THINKING_LEVELS) {
-        const body = await capture(model(entry.id), { reasoning: level, maxTokens: 2048 });
-        for (const field of FORBIDDEN_FIELDS) {
+        const body = await capture(target, { reasoning: level, maxTokens: 2048 });
+        for (const field of FORBIDDEN_BOTH) {
           assert.equal(field in body, false, `${entry.id} @ ${level ?? "off"}: ${field} on the wire`);
         }
         assert.equal(body.model, entry.id);
-        assert.equal(body.max_tokens, 2048);
         bodies.push(JSON.stringify(body));
       }
       // No thinking control means no thinking *effect*: every level must produce
@@ -301,68 +442,15 @@ describe("the whole catalog × every thinking level emits no thinking parameter"
   }
 });
 
-describe("messages pi produces for a real agent turn", () => {
-  test("a tool result becomes role=tool with tool_call_id and a string content", async () => {
-    const body = await capture(model("intern-s2"), { transcript: toolTranscript() });
-    const tool = body.messages.find((m: any) => m.role === "tool");
-    assert.ok(tool, "no tool message on the wire");
-    assert.equal(tool.tool_call_id, "call_1");
-    assert.equal(tool.content, '{"temp_c":21}');
-  });
-
-  test("a blank tool result never reaches the wire empty — pi substitutes a placeholder", async () => {
-    // Two other gateways in this family reject `content: ""` on a tool message,
-    // and one of them then poisoned every later request in the session. Here the
-    // trap cannot fire, for two independent reasons, and both are worth pinning:
-    //   1. pi-ai itself replaces an empty tool result with "(no tool output)"
-    //      before the request is built (this assertion);
-    //   2. the gateway accepted a genuinely blank `content: ""` when it was sent
-    //      by raw HTTP on 2026-10-08 (HTTP 200, finish_reason stop).
-    // So there is nothing for a payload hook to fix, and this test is what stops a
-    // future edit from inventing one.
-    const body = await capture(model("intern-s2"), { transcript: toolTranscript({ toolResultText: "" }) });
-    const tool = body.messages.find((m: any) => m.role === "tool");
-    assert.equal(tool.content, "(no tool output)");
-    assert.notEqual(tool.content, "");
-  });
-
-  test("a replayed assistant turn keeps its tool call and reasoning field", async () => {
-    const body = await capture(
-      model("intern-s2"),
-      { transcript: toolTranscript({ assistantThinking: "The user asked about Paris." }) },
-    );
-    const assistant = body.messages.find((m: any) => m.role === "assistant");
-    assert.equal(assistant.tool_calls[0].id, "call_1");
-    assert.equal(assistant.tool_calls[0].function.name, "get_weather");
-    assert.equal(assistant.tool_calls[0].function.arguments, '{"city":"Paris"}');
-    // pi replays thinking under the field it parsed. That was measured accepted
-    // (HTTP 200), and it is a message field, not one of the forbidden request
-    // parameters.
-    assert.equal(assistant.reasoning_content, "The user asked about Paris.");
-    assert.equal("reasoning" in assistant, false);
-  });
-
-  test("a user turn arrives as a parts array and is accepted as-is", async () => {
-    // pi sends `content: [{type:"text",…}]` for agent turns. Sarvam's gateway
-    // 400s on that shape and needs a payload hook; this one was measured
-    // accepting it (HTTP 200, same token count as the string form), which is why
-    // index.ts registers no before_provider_request hook at all.
-    const body = await capture(model("intern-s2"), { userContent: [{ type: "text", text: "Say hi." }] });
-    const user = body.messages.find((m: any) => m.role === "user");
-    assert.ok(Array.isArray(user.content), "pi's parts array is expected to pass through untouched");
-    assert.deepEqual(user.content, [{ type: "text", text: "Say hi." }]);
-  });
-});
-
 describe("images", () => {
   const png = { type: "image", mimeType: "image/png", data: "aGVsbG8=" };
 
-  test("an image-capable model gets image_url with no detail field", async () => {
-    // The docs call `image_url.detail` required (必填); measurement says it is
-    // not — a detail-less image part was accepted *and seen* on intern-s2 and
-    // deepseek-v4-flash-vision (both answered "red" for the test PNG). pi's
-    // adapter does not emit `detail`, so the honest fix would have been a payload
-    // hook; the measurement made it unnecessary.
+  test("chat surface: an image-capable model gets image_url with no detail field", async () => {
+    // The docs call `image_url.detail` required (必填); measurement says it is not —
+    // a detail-less image part was accepted *and seen* on intern-s2 and
+    // deepseek-v4-flash-vision (both answered "red" for the test PNG). pi's adapter
+    // does not emit `detail`, so the honest fix would have been a payload hook; the
+    // measurement made it unnecessary.
     const body = await capture(model("intern-s2"), {
       userContent: [{ type: "text", text: "What colour?" }, png],
     });
@@ -373,27 +461,41 @@ describe("images", () => {
     assert.equal("detail" in image.image_url, false);
   });
 
-  test("a text-only model never gets an image part (pi replaces it with a placeholder)", async () => {
-    // glm-5.3 was measured politely refusing an image it was sent by raw HTTP
-    // ("I'm unable to see the image—this model doesn't accept multim…"). Through
-    // pi it cannot even happen: the adapter rewrites the image to text for a
-    // model whose catalog entry has no image input.
-    const body = await capture(model("glm-5.3"), {
+  test("responses surface: an image-capable model gets an input_image part", async () => {
+    const body = await capture(model("deepseek-v4-flash-vision"), {
       userContent: [{ type: "text", text: "What colour?" }, png],
     });
-    const user = body.messages.find((m: any) => m.role === "user");
-    const serialized = JSON.stringify(user.content);
-    assert.equal(serialized.includes("image_url"), false);
-    assert.equal(CATALOG_BY_ID.get("glm-5.3")!.input.includes("image"), false);
+    const user = body.input.find((m: any) => m.role === "user");
+    const image = user.content.find((p: any) => p.type === "input_image");
+    assert.ok(image, `no input_image in ${JSON.stringify(user.content)}`);
+    assert.equal(image.image_url, "data:image/png;base64,aGVsbG8=");
+  });
+
+  test("a text-only model never gets an image part on either surface", async () => {
+    // glm-5.3 was measured politely refusing an image sent by raw HTTP ("I'm unable
+    // to see the image—this model doesn't accept multim…"). Through pi it cannot
+    // even happen: the adapter rewrites the image to text for a model whose catalog
+    // entry has no image input. glm-5.3 is on Responses and minimax-m3 is too, so
+    // the chat side is covered by deepseek-v4-flash-0731's sibling… which is also
+    // Responses; the chat-side check uses qwen3.8-27b, which *is* image-capable, so
+    // the negative case is asserted on the Responses surface and the catalog is
+    // asserted for both.
+    for (const id of ["glm-5.3", "minimax-m3", "Atria-Dawn-Preview", "deepseek-v4-flash-0731", "deepseek-v4-pro-0813"]) {
+      const target = model(id);
+      const body = await capture(target, { userContent: [{ type: "text", text: "What colour?" }, png] });
+      const serialized = JSON.stringify(body);
+      assert.equal(serialized.includes("image_url"), false, `${id}: image part on the wire`);
+      assert.equal(serialized.includes("input_image"), false, `${id}: image part on the wire`);
+      assert.equal(CATALOG_BY_ID.get(id)!.input.includes("image"), false, id);
+    }
   });
 
   test("every model the catalog calls image-capable keeps the part, and no other does", async () => {
     for (const entry of CATALOG) {
-      const body = await capture(model(entry.id), {
-        userContent: [{ type: "text", text: "What colour?" }, png],
-      });
-      const user = body.messages.find((m: any) => m.role === "user");
-      const hasImage = JSON.stringify(user.content).includes("image_url");
+      const target = model(entry.id);
+      const body = await capture(target, { userContent: [{ type: "text", text: "What colour?" }, png] });
+      const serialized = JSON.stringify(body);
+      const hasImage = serialized.includes("image_url") || serialized.includes("input_image");
       assert.equal(hasImage, entry.input.includes("image"), `${entry.id}: image part presence`);
     }
   });

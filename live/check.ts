@@ -34,6 +34,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { getAgentDir } from "@earendil-works/pi-coding-agent";
 import { openAICompletionsApi } from "@earendil-works/pi-ai/api/openai-completions.lazy";
+import { openAIResponsesApi } from "@earendil-works/pi-ai/api/openai-responses.lazy";
 import {
   isContextOverflow,
   isRetryableAssistantError,
@@ -200,13 +201,16 @@ async function raw(
   return { status: response.status, text, json };
 }
 
-const api = openAICompletionsApi();
+const APIS = {
+  "openai-completions": openAICompletionsApi(),
+  "openai-responses": openAIResponsesApi(),
+} as const;
 const ALL_MODELS = buildModels(BASE_URL);
 
-function model(id: string): Model<"openai-completions"> {
+function model(id: string): Model<"openai-completions" | "openai-responses"> {
   const found = ALL_MODELS.find((m) => m.id === id);
   if (!found) throw new Error(`${id} is not in the catalog`);
-  return found as Model<"openai-completions">;
+  return found as Model<"openai-completions" | "openai-responses">;
 }
 
 interface LiveTurn {
@@ -243,7 +247,9 @@ async function turn(
     controller.abort(new Error(`client ceiling: ${chars} output chars > ${LIVE_MAX_CHARS}`));
   };
 
-  const stream = api.stream(model(id), transcript, {
+  const target = model(id);
+  const api = APIS[target.api as keyof typeof APIS];
+  const stream = api.stream(target as never, transcript, {
     apiKey: KEY,
     maxTokens: options.maxTokens ?? LIVE_MAX_TOKENS,
     samplingParams: options.samplingParams,
@@ -314,19 +320,32 @@ function thinking(message: AssistantMessage): string {
 
 /** The fields the platform's docs forbid and measurement showed are silently
  *  ignored. Asserted on the *live* payload, not just the offline capture. */
-const FORBIDDEN_FIELDS = [
+const FORBIDDEN_BOTH = [
   "reasoning",
   "reasoning_effort",
   "thinking",
   "enable_thinking",
   "chat_template_kwargs",
   "thinking_budget",
-  "store",
-  "prompt_cache_key",
   "prompt_cache_retention",
-  "max_completion_tokens",
+  "prompt_cache_options",
   "previous_response_id",
+  "service_tier",
 ];
+
+/**
+ * Per-surface additions. `store: false` and `prompt_cache_key` are forbidden on the
+ * chat surface (compat flags suppress them there) but are emitted *unconditionally*
+ * by pi's Responses adapter — no flag turns them off — so on that surface they were
+ * probed instead: both sent to the live route on a 0-墨点 model on 2026-10-09, both
+ * HTTP 200 with `status: completed`. Asserting them absent would fail the harness
+ * for something the gateway accepts and pi cannot omit.
+ */
+function forbiddenFor(apiId: string): string[] {
+  return apiId === "openai-responses"
+    ? [...FORBIDDEN_BOTH, "max_tokens", "messages"]
+    : [...FORBIDDEN_BOTH, "store", "prompt_cache_key", "max_completion_tokens"];
+}
 
 // --- checks ---------------------------------------------------------------------
 
@@ -473,8 +492,8 @@ async function checkOverflow(): Promise<void> {
 }
 
 async function checkStreaming(): Promise<void> {
-  const { message, sent, aborted, ms } = await turn("E streaming", "intern-s2", userTranscript("Reply with exactly: ok"));
-  const forbidden = FORBIDDEN_FIELDS.filter((field) => field in sent);
+  const { message, sent, aborted, ms } = await turn("E streaming (chat)", "intern-s2", userTranscript("Reply with exactly: ok"));
+  const forbidden = forbiddenFor(model("intern-s2").api).filter((field) => field in sent);
   const ok =
     message.stopReason !== "error" &&
     sent.max_tokens === LIVE_MAX_TOKENS &&
@@ -491,6 +510,35 @@ async function checkStreaming(): Promise<void> {
       `visible text: ${JSON.stringify(text(message).slice(0, 60))} — empty is expected at this cap: these are forced thinkers, and reasoning shares max_tokens`,
       `wire: max_tokens=${sent.max_tokens} stream=${sent.stream} stream_options=${JSON.stringify(sent.stream_options)}`,
       `forbidden fields on the wire: ${forbidden.length ? forbidden.join(", ") : "none"}`,
+    ].join("\n"),
+  );
+}
+
+async function checkResponses(): Promise<void> {
+  // Atria-Dawn-Preview is the only 0-墨点 model the gateway serves Responses for
+  // (measured 2026-10-09: intern-s2 and Agents-A1 answer 404 "does not support
+  // openai_responses protocol"), so this check is free.
+  const id = "Atria-Dawn-Preview";
+  const { message, sent, aborted, ms } = await turn("J responses", id, userTranscript("Reply with exactly: ok"));
+  const forbidden = forbiddenFor("openai-responses").filter((field) => field in sent);
+  const usage = message.usage as { reasoning?: number };
+  const ok =
+    message.stopReason !== "error" &&
+    Array.isArray(sent.input) &&
+    !("messages" in sent) &&
+    typeof sent.max_output_tokens === "number" &&
+    sent.max_output_tokens >= 16 &&
+    forbidden.length === 0;
+  report(
+    "J. the Responses surface through pi's own adapter, on the one 0-墨点 model that serves it",
+    ok,
+    [
+      `stopReason=${message.stopReason} in ${ms}ms${aborted ? " (client-aborted at the ceiling)" : ""}`,
+      `wire: input items=${sent.input?.length} max_output_tokens=${sent.max_output_tokens} store=${sent.store} prompt_cache_key=${sent.prompt_cache_key ?? "(absent)"}`,
+      `forbidden fields on the wire: ${forbidden.length ? forbidden.join(", ") : "none"}`,
+      `usage: in=${message.usage.input} out=${message.usage.output} cached=${message.usage.cacheRead} reasoning=${usage.reasoning ?? 0}`,
+      `thinking blocks: ${thinking(message).length} chars; visible text: ${JSON.stringify(text(message).slice(0, 40))}`,
+      "Responses reports reasoning_tokens and cached_tokens separately, which the chat route did not — the reason this surface is worth serving.",
     ].join("\n"),
   );
 }
@@ -526,6 +574,31 @@ async function checkTools(): Promise<void> {
   );
 }
 
+async function checkToolsResponses(): Promise<void> {
+  const tool: Tool = {
+    name: "get_weather",
+    description: "Look up the current weather for a city.",
+    parameters: Type.Object({ city: Type.String({ description: "City name" }) }),
+  };
+  const { message, sent } = await turn(
+    "F2 tool call (responses)",
+    "Atria-Dawn-Preview",
+    userTranscript("What is the weather in Shanghai right now? You must call the tool.", [tool]),
+    { maxTokens: 512 },
+  );
+  const calls = message.content.filter((block) => block.type === "toolCall") as { name: string; arguments: unknown }[];
+  report(
+    "F2. a tool round-trips on the Responses surface too (flat tool schema, function_call items)",
+    message.stopReason === "toolUse" && calls.length === 1 && calls[0]!.name === "get_weather",
+    [
+      `stopReason=${message.stopReason}`,
+      `tool calls: ${JSON.stringify(calls.map((c) => ({ name: c.name, arguments: c.arguments })))}`,
+      `wire tools[0]: ${JSON.stringify(sent.tools?.[0])?.slice(0, 180)}`,
+      `flat schema (no nested "function" key): ${sent.tools?.[0] ? !("function" in sent.tools[0]) : "n/a"}`,
+    ].join("\n"),
+  );
+}
+
 async function checkQuotaWording(): Promise<void> {
   // Cannot be forced: an exhausted balance is an account state, and emptying this
   // one to test an error message would be the most expensive check in the file.
@@ -557,7 +630,8 @@ async function checkAuthPath(): Promise<void> {
   );
   // The same failure through pi's real adapter, so the message users see in print
   // mode is the one being asserted.
-  const stream = api.stream(model("intern-s2"), userTranscript("Reply with exactly: ok"), {
+  const authTarget = model("intern-s2");
+  const stream = APIS[authTarget.api as keyof typeof APIS].stream(authTarget as never, userTranscript("Reply with exactly: ok"), {
     apiKey: "sk-not-a-real-key",
     maxTokens: 8,
     timeoutMs: LIVE_TIMEOUT_MS,
@@ -619,7 +693,9 @@ try {
   await checkCapRule();
   await checkOverflow();
   await checkStreaming();
+  await checkResponses();
   await checkTools();
+  await checkToolsResponses();
   await checkQuotaWording();
   await checkAuthPath();
   await checkPaidModel();

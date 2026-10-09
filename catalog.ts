@@ -40,8 +40,12 @@
  *     measurement shows all five spellings are accepted and ignored.
  */
 
-/** TokenPlan speaks the OpenAI chat-completions shape on /v1. */
-export type GatewayApi = "openai-completions";
+/**
+ * The two wire shapes this plugin can serve. Which one a model gets is decided in
+ * `models.ts` (`resolveApi`), from `SurfaceSupport.responses` and the operator's
+ * `TOKENPLAN_INTERN_AI_SURFACE` preference.
+ */
+export type GatewayApi = "openai-completions" | "openai-responses";
 
 /**
  * Prices in **墨点 (ink dots) per million tokens** — the platform's own unit.
@@ -140,6 +144,20 @@ export interface CatalogEntry {
  * tokens. A 4096-style cap would truncate real answers.
  */
 export const PUBLISHED_MAX_TOKENS = 16_384;
+
+/**
+ * The Responses route's output floor, measured 2026-10-08: `max_output_tokens: 8`
+ * → `400 invalid_request_error` `"field `max_output_tokens` must be at least 16"`.
+ *
+ * pi clamps to the same number itself — `OPENAI_RESPONSES_MIN_OUTPUT_TOKENS = 16`,
+ * applied as `Math.max(options.maxTokens, 16)` in `buildParams`
+ * (`pi-ai/dist/api/openai-responses.js:17,249`, pi-ai 1.1.0) — so a pi-driven
+ * request cannot trip it. Recorded because it is the one place where this
+ * gateway's limit and pi's built-in floor coincide, and because a hand-written
+ * probe (or a future pi that drops the clamp) would hit the 400 otherwise. The
+ * chat route has **no** such floor: `max_tokens: 1` was measured accepted.
+ */
+export const RESPONSES_MIN_OUTPUT_TOKENS = 16;
 
 /**
  * There is no thinking control on this gateway, and that is measured, not
