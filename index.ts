@@ -26,7 +26,7 @@
 // Node can load, which is what makes them testable offline.
 import { openAICompletionsApi, openAIResponsesApi } from "@earendil-works/pi-ai";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
-import { clarifyErrorMessage, shouldClarify } from "./errors.ts";
+import { clarifyErrorMessage, isAuthError, isQuotaExhausted, shouldClarify } from "./errors.ts";
 import { PROVIDER_ID, resolveBaseUrl } from "./models.ts";
 import { buildTokenPlanProvider } from "./provider.ts";
 
@@ -56,9 +56,16 @@ const helpKindByMessage = new WeakMap<object, "quota" | "auth">();
  * excluded first, by the clause only it produces.
  */
 function helpKindFromText(text: string): "quota" | "auth" | null {
-  if (/rate limit \(HTTP 429/.test(text)) return null; // our throttle rewrite: transient, no entry
-  if (/quota_exceeded|墨点 quota exceeded/.test(text)) return "quota";
-  if (/invalid_api_key|api_key_disabled|user_disabled|whitelist_required/.test(text)) return "auth";
+  // Raw gateway body (a turn_end that never saw our message_end):
+  if (isQuotaExhausted(text)) return "quota";
+  if (isAuthError(text)) return "auth";
+  // Our own rewrite, which no longer has the flattened `<status>: <json>` shape the
+  // predicates parse. Each branch is recognised by a clause only it produces — and
+  // the throttle branch is checked first, because it quotes `quota_exceeded` to warn
+  // against retrying it.
+  if (/rate limit \(HTTP 429/.test(text)) return null;
+  if (/墨点 quota exceeded/.test(text)) return "quota";
+  if (text.includes(`/login ${PROVIDER_ID}`)) return "auth";
   return null;
 }
 
@@ -75,14 +82,18 @@ export default function (pi: ExtensionAPI) {
     if (message.role !== "assistant") return;
     if (!shouldClarify(message)) return;
     const raw = message.errorMessage ?? "";
-    // Classify on the RAW body, before the rewrite can quote other cases' codes.
-    if (raw.includes("quota_exceeded")) helpKindByMessage.set(message as object, "quota");
-    else if (/invalid_api_key|api_key_disabled|user_disabled|whitelist_required/.test(raw))
-      helpKindByMessage.set(message as object, "auth");
-
     const modelId = (message as { model?: string }).model;
     const errorMessage = clarifyErrorMessage(raw, modelId, baseUrl);
     if (!errorMessage) return;
+
+    // Remember which persistent entry this error earned, classified from the RAW
+    // body via the same predicates the rewrite used — not by re-matching the
+    // rewrite, which quotes other cases' codes on purpose (see helpKindByMessage).
+    // Set only after a rewrite actually landed, so a body that merely mentions a
+    // code inside an unrelated 5xx cannot conjure a billing hint.
+    if (isQuotaExhausted(raw)) helpKindByMessage.set(message as object, "quota");
+    else if (isAuthError(raw)) helpKindByMessage.set(message as object, "auth");
+
     return { message: { ...message, errorMessage } };
   });
 

@@ -208,6 +208,32 @@ describe("the real hook order: message_end replaces the message in place, then t
     }
   });
 
+  test("the text fallback still classifies a rewrite it did not see made", () => {
+    // The WeakMap covers pi's normal order. This covers a turn_end handed a
+    // *different* object carrying the rewritten text (a message restored from the
+    // transcript, a host that reorders hooks): the fallback must recognise all
+    // three of our own rewrites, including the auth one, whose flattened shape the
+    // predicates can no longer parse.
+    const { pi, handlers } = fakePi();
+    tokenPlanExtension(pi);
+    const seen = (rawBody: string, status: number) => {
+      const first = fakePi();
+      tokenPlanExtension(first.pi);
+      const rewritten = run(first.handlers, "message_end", errored(flattened(status, rawBody))).message
+        .errorMessage as string;
+      return run(handlers, "turn_end", { outcome: "error", message: errored(rewritten).message, entries: [] }, { hasUI: true })
+        ?.entries?.[0]?.customType;
+    };
+    assert.equal(seen(F.BODY_429_QUOTA_EXCEEDED, 429), `${PROVIDER_ID}-quota-help`);
+    assert.equal(seen(F.BODY_401_INVALID_API_KEY_INVALID_API_KEY, 401), `${PROVIDER_ID}-auth-help`);
+    assert.equal(seen(F.BODY_403_API_KEY_DISABLED, 403), `${PROVIDER_ID}-auth-help`);
+    assert.equal(
+      seen(F.BODY_429_UPSTREAM_REQUEST_REJECTED_CLUSTER_RPM_RATE, 429),
+      undefined,
+      "a transient throttle must not claim an empty balance",
+    );
+  });
+
   test("a case with no persistent entry stays silent in the real order too", () => {
     const { entry } = runInPiOrder(F.BODY_429_UPSTREAM_REQUEST_REJECTED_CLUSTER_RPM_RATE, 429);
     assert.equal(entry, undefined);
@@ -217,6 +243,8 @@ describe("the real hook order: message_end replaces the message in place, then t
 describe("turn_end", () => {
   const quotaText = flattened(429, F.BODY_429_QUOTA_EXCEEDED);
   const authText = flattened(401, F.BODY_401_INVALID_API_KEY_INVALID_API_KEY);
+  const disabledText = flattened(403, F.BODY_403_API_KEY_DISABLED);
+  const throttleText = flattened(429, F.BODY_429_UPSTREAM_REQUEST_REJECTED_CLUSTER_RPM_RATE);
 
   test("appends a persistent quota entry in the TUI", () => {
     const { pi, handlers } = fakePi();

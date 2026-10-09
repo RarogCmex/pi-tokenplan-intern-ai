@@ -192,8 +192,10 @@ returned no answer. So:
   verified in pi-ai 1.1.0).
 - `test/wire-format.test.ts` asserts the stronger property: for **all ten models ×
   all seven thinking states**, the request bytes are identical and contain none of
-  18 forbidden fields. This matters because the gateway's silence is total — a
-  forbidden field produces no error, no log line and no symptom.
+  the forbidden fields — 16 on both surfaces, plus 3 more on chat
+  (`max_completion_tokens`, `store`, `prompt_cache_key`) and 2 more on Responses
+  (`max_tokens`, `messages`). This matters because the gateway's silence is total —
+  a forbidden field produces no error, no log line and no symptom.
 
 The practical consequence for users: these models think first, and reasoning shares
 `max_tokens`. A turn capped at 64 tokens returns an empty answer with
@@ -361,13 +363,13 @@ Recon and probes, 2026-10-08 and 2026-10-09, one account, one key:
 
 | | |
 |---|---|
-| calls made | 156 ledgered (96 recon + 27 live-harness + 33 surface matrix), plus 6 unledgered calls from `research/responses-live.ts` and ~8 real-pi turns, all on 0-墨点 models |
-| accepted (2xx) | 95 |
-| rejected before inference | 61 |
-| **total spend** | **0.025384 墨点** (≈0.25% of a 10-墨点 grant) — unchanged by the Responses work, which ran entirely on a 0-墨点 model |
+| calls made | 166 ledgered (96 recon + 37 live-harness + 33 surface matrix), plus 6 unledgered calls from `research/responses-live.ts` and ~8 real-pi turns, all on 0-墨点 models |
+| accepted (2xx) | 99 |
+| rejected before inference | 67 |
+| **total spend** | **0.025383 墨点** (≈0.25% of a 10-墨点 grant) — unchanged by the Responses work and by every re-run since, all of which ran on 0-墨点 models |
 | per model | glm-5.3 0.010528 · deepseek-v4-pro-0813 0.008887 · minimax-m3 0.001991 · kimi-k2.6 0.001850 · deepseek-v4-flash-vision 0.001111 · deepseek-v4-flash-0731 0.000568 · qwen3.8-27b 0.000448 · intern-s2 / Agents-A1 / Atria-Dawn-Preview 0.000000 |
 | dates | recon, live harness and docs mirror 2026-10-08; surface matrix, Responses payload probe and Responses live checks 2026-10-09 |
-| evidence | `research/probes/ledger-2026-10-08.json`, `research/probes/live-ledger-2026-10-08.json` |
+| evidence | `research/probes/ledger-2026-10-08.json` (recon, 96 calls), `ledger-2026-10-09.json` (surface matrix, 33), `live-ledger-2026-10-08.json` (17), `live-ledger-2026-10-09.json` (10), `surface-matrix-2026-10-09.json` |
 | raw bodies | `research/probes/2026-10-08-*.json` (listing + all ten per-model GETs) |
 | platform docs | `research/tokenplan-doc/` — 19 markdown files mirrored from the CDN URLs hardcoded in the console SPA bundle |
 | recon notes | `research/RECON-2026-10-08.md` |
@@ -378,7 +380,8 @@ mirrored docs, and every error body the tests use was **generated from the ledge
 hand-written approximation. Bodies that could not be observed without emptying the
 account are in a separate, clearly labelled section of that file.
 
-Live checks (`npm run live`), all passing on 2026-10-08:
+Live checks (`npm run live`) — A–I passing on 2026-10-08, re-run with the two
+Responses checks (J, F2) added on 2026-10-09, all passing both times:
 
 ```
 A   GET /v1/models accepts the key and still covers the catalog      (free)
@@ -504,6 +507,25 @@ Each of these is a decision with a reason, not an oversight:
   stores.** One key, one surface, one shared balance — a pool would add nothing
   (RPM/TPM are merged per account) and a transport layer has no failure to fix yet.
 - **No CI, no npm publication.** This repo is a local install for now.
+
+## Environment variables
+
+All optional; the plugin works with just a key.
+
+| variable | default | what it does |
+|---|---|---|
+| `TOKENPLAN_INTERN_AI_API_KEY` | — | the key, first choice |
+| `TOKENPLAN_API_KEY` | — | the key, as the platform's own docs name it. Checked second, so a key exported for another tool is picked up |
+| `TOKENPLAN_INTERN_AI_BASE_URL` | `https://discovery-api.intern-ai.org.cn/v1` | endpoint override for a proxy or mirror. Must end in `/v1` — the bare host is the *Anthropic* base, and the mistake produces a bare text 404 that the error layer explains |
+| `TOKENPLAN_INTERN_AI_SURFACE` | `responses` | `chat` moves all ten models back to Chat Completions without an edit |
+| `TOKENPLAN_INK_PER_USD` | unset → cost 0 | USD per 1 墨点, for pi's cost display. No default on purpose: the platform publishes no rate |
+| `LIVE_MAX_TOKENS` / `LIVE_MAX_CHARS` / `LIVE_TIMEOUT_MS` / `LIVE_INK_BUDGET` | 64 / 4000 / 90000 / 0.05 | `live/check.ts` bounds: output cap, the client-side kill-switch ceiling, the wall clock, and the cumulative 墨点 budget that stops the run |
+| `LIVE_ALLOW_PAID` | unset | `1` enables check I (a paid model) and lets `turn()` generate on any model, not just the 0-墨点 three |
+
+A key stored by `/login tokenplan-intern-ai` outranks both env vars (pi's own
+resolution order), which matters when testing error paths: a stored good key
+silently wins over an exported bad one, so test the error path in a clean
+`PI_CODING_AGENT_DIR` or with `--api-key`.
 
 ## Development
 

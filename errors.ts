@@ -145,6 +145,19 @@ function trace(parsed: GatewayError): string {
     : "";
 }
 
+/**
+ * True when the message is already one of ours.
+ *
+ * Every rewrite below starts with `"<provider id>: "`, so this is the single
+ * idempotence marker. It replaces six hand-written phrase checks, each of which had
+ * to appear verbatim in its own output — and one of them ("was rejected by the
+ * gateway") did not, because the 403 branches say "was disabled" instead. That is
+ * the drift a shared marker cannot have: the prefix is generated, not remembered.
+ */
+export function isAlreadyRewritten(errorMessage: string): boolean {
+  return typeof errorMessage === "string" && errorMessage.startsWith(`${PROVIDER_ID}: `);
+}
+
 // ---------------------------------------------------------------------------
 // overflow → auto-compaction
 // ---------------------------------------------------------------------------
@@ -226,7 +239,7 @@ export function isQuotaExhausted(errorMessage: string): boolean {
 
 export function clarifyQuotaError(errorMessage: string): string | null {
   if (!isQuotaExhausted(errorMessage)) return null;
-  if (errorMessage.includes("墨点 quota exceeded")) return null; // idempotent
+  if (isAlreadyRewritten(errorMessage)) return null; // idempotent
   const parsed = parseGatewayError(errorMessage)!;
   return (
     `${PROVIDER_ID}: 墨点 quota exceeded — this account's ink-dot balance is empty (HTTP 429 ` +
@@ -268,7 +281,7 @@ export function isThrottled(errorMessage: string): boolean {
 
 export function clarifyThrottleError(errorMessage: string): string | null {
   if (!isThrottled(errorMessage)) return null;
-  if (errorMessage.includes("back off and retry")) return null; // idempotent
+  if (isAlreadyRewritten(errorMessage)) return null; // idempotent
   const parsed = parseGatewayError(errorMessage)!;
   const cluster = /cluster/i.test(parsed.message) || parsed.code === "upstream_request_rejected";
   return (
@@ -314,7 +327,7 @@ export function isAuthError(errorMessage: string): boolean {
  */
 export function clarifyAuthError(errorMessage: string): string | null {
   if (!isAuthError(errorMessage)) return null;
-  if (errorMessage.includes("was rejected by the gateway")) return null; // idempotent
+  if (isAlreadyRewritten(errorMessage)) return null; // idempotent
   const parsed = parseGatewayError(errorMessage)!;
   const disabled = parsed.code === "api_key_disabled" || parsed.code === "user_disabled";
   const whitelist = parsed.code === "whitelist_required";
@@ -370,7 +383,7 @@ export function clarifyModelNotAvailableError(
   modelId?: string,
 ): string | null {
   if (!isModelNotAvailable(errorMessage)) return null;
-  if (errorMessage.includes("not served by TokenPlan right now")) return null; // idempotent
+  if (isAlreadyRewritten(errorMessage)) return null; // idempotent
   const parsed = parseGatewayError(errorMessage)!;
   return (
     `${PROVIDER_ID}: ${modelId ? `model \`${modelId}\` is ` : "the requested model is "}not served by ` +
@@ -405,7 +418,7 @@ export function isRouteError(errorMessage: string): boolean {
 
 export function clarifyRouteError(errorMessage: string, baseUrl?: string): string | null {
   if (!isRouteError(errorMessage)) return null;
-  if (errorMessage.includes("no such route")) return null; // idempotent
+  if (isAlreadyRewritten(errorMessage)) return null; // idempotent
   const parsed = parseGatewayError(errorMessage)!;
   return (
     `${PROVIDER_ID}: the gateway has no such route (HTTP ${parsed.status}${
@@ -449,7 +462,7 @@ export function isOpaqueUpstreamRejection(errorMessage: string): boolean {
 
 export function clarifyOpaqueUpstreamRejection(errorMessage: string): string | null {
   if (!isOpaqueUpstreamRejection(errorMessage)) return null;
-  if (errorMessage.includes("relayed only the HTTP reason phrase")) return null; // idempotent
+  if (isAlreadyRewritten(errorMessage)) return null; // idempotent
   const parsed = parseGatewayError(errorMessage)!;
   return (
     `${PROVIDER_ID}: the upstream model service rejected the request (HTTP ${parsed.status}, ` +
@@ -473,7 +486,7 @@ export function clarifyOpaqueUpstreamRejection(errorMessage: string): string | n
  */
 export function clarifyMaxTokensError(errorMessage: string): string | null {
   if (!isMaxTokensOverWindow(errorMessage)) return null;
-  if (errorMessage.includes("output cap is above the model's context window")) return null;
+  if (isAlreadyRewritten(errorMessage)) return null; // idempotent
   const parsed = parseGatewayError(errorMessage)!;
   return (
     `${PROVIDER_ID}: the requested output cap is above the model's context window (HTTP 400). On this ` +

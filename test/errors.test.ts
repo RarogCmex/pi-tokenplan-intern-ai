@@ -409,6 +409,38 @@ describe("max_tokens above the window", () => {
   });
 });
 
+describe("idempotence: no rewrite fires twice, on any branch", () => {
+  // Each clarify* used to carry its own hand-written "already rewritten" phrase, and
+  // one of them ("was rejected by the gateway") did not appear in the 403 branches'
+  // output at all — they say "was disabled". They now share one generated marker, and
+  // this test is what keeps it true: every branch, fed its own output, must return
+  // null. A phrase-based guard can only be checked by running it.
+  const cases: [string, number, (text: string) => string | null][] = [
+    [F.BODY_429_QUOTA_EXCEEDED, 429, clarifyQuotaError],
+    [F.BODY_429_UPSTREAM_REQUEST_REJECTED_CLUSTER_RPM_RATE, 429, clarifyThrottleError],
+    [F.BODY_429_RATE_LIMIT_EXCEEDED, 429, clarifyThrottleError],
+    [F.BODY_401_INVALID_API_KEY_INVALID_API_KEY, 401, clarifyAuthError],
+    [F.BODY_403_API_KEY_DISABLED, 403, clarifyAuthError],
+    [F.BODY_403_WHITELIST_REQUIRED, 403, clarifyAuthError],
+    [F.BODY_404_MODEL_NOT_AVAILABLE_ATRIA_DAWN_PREVIEW, 404, clarifyModelNotAvailableError],
+    [F.BODY_ROUTE_ABSENT, 404, clarifyRouteError],
+    [F.BODY_405_NO_CODE_MESSAGE, 405, clarifyRouteError],
+    [F.BODY_422_UPSTREAM_REQUEST_REJECTED_UNPROCESSABLE_ENTITY, 422, clarifyOpaqueUpstreamRejection],
+    [F.BODY_400_INVALID_REQUEST_ERROR_MAX_OUTPUT_TOKENS, 400, clarifyMaxTokensError],
+  ];
+  for (const [body, status, fn] of cases) {
+    test(`${fn.name} is idempotent for ${status} ${body.slice(12, 48)}…`, async () => {
+      const message = await rejected(body, status);
+      const once = fn(message.errorMessage!);
+      assert.ok(once, "first pass should rewrite");
+      assert.ok(once!.startsWith(`${PROVIDER_ID}: `), "every rewrite carries the shared marker");
+      assert.equal(fn(once!), null, "second pass must be a no-op");
+      // ...and the dispatch entry point agrees.
+      assert.equal(clarifyErrorMessage(once!, model.id, DEFAULT_BASE_URL), null);
+    });
+  }
+});
+
 describe("clarifyErrorMessage dispatch", () => {
   test("picks the overflow rewrite first", async () => {
     const message = await rejected(F.BODY_400_INVALID_REQUEST_ERROR_ESTIMATED_INPUT_TOKENS, 400);
