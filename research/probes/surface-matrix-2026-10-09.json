@@ -1,0 +1,212 @@
+[
+ {
+  "model": "intern-s2",
+  "chat": {
+   "status": 200,
+   "code": null,
+   "msg": "",
+   "produced": "content=\"\" reasoning=53ch finish=length"
+  },
+  "responses": {
+   "status": 404,
+   "code": "model_not_available",
+   "msg": "intern-s2 does not support openai_responses protocol",
+   "produced": "n/a"
+  },
+  "messages": {
+   "status": 200,
+   "code": null,
+   "msg": "",
+   "produced": "content=[thinking] stop=max_tokens"
+  }
+ },
+ {
+  "model": "Agents-A1",
+  "chat": {
+   "status": 200,
+   "code": null,
+   "msg": "",
+   "produced": "content=\"\" reasoning=53ch finish=length"
+  },
+  "responses": {
+   "status": 404,
+   "code": "model_not_available",
+   "msg": "Agents-A1 does not support openai_responses protocol",
+   "produced": "n/a"
+  },
+  "messages": {
+   "status": 200,
+   "code": null,
+   "msg": "",
+   "produced": "content=[thinking] stop=max_tokens"
+  }
+ },
+ {
+  "model": "Atria-Dawn-Preview",
+  "chat": {
+   "status": 200,
+   "code": null,
+   "msg": "",
+   "produced": "content=\"ok\" reasoning=45ch finish=stop"
+  },
+  "responses": {
+   "status": 200,
+   "code": null,
+   "msg": "",
+   "produced": "output=[reasoning,message] status=completed"
+  },
+  "messages": {
+   "status": 200,
+   "code": null,
+   "msg": "",
+   "produced": "content=[thinking,text] stop=end_turn"
+  }
+ },
+ {
+  "model": "deepseek-v4-flash-0731",
+  "chat": {
+   "status": 200,
+   "code": null,
+   "msg": "",
+   "produced": "content=\"ok\" reasoning=45ch finish=stop"
+  },
+  "responses": {
+   "status": 200,
+   "code": null,
+   "msg": "",
+   "produced": "output=[reasoning] status=incomplete"
+  },
+  "messages": {
+   "status": 200,
+   "code": null,
+   "msg": "",
+   "produced": "content=[thinking] stop=max_tokens"
+  }
+ },
+ {
+  "model": "deepseek-v4-flash-vision",
+  "chat": {
+   "status": 200,
+   "code": null,
+   "msg": "",
+   "produced": "content=\"\" reasoning=67ch finish=length"
+  },
+  "responses": {
+   "status": 200,
+   "code": null,
+   "msg": "",
+   "produced": "output=[reasoning] status=incomplete"
+  },
+  "messages": {
+   "status": 200,
+   "code": null,
+   "msg": "",
+   "produced": "content=[thinking] stop=max_tokens"
+  }
+ },
+ {
+  "model": "deepseek-v4-pro-0813",
+  "chat": {
+   "status": 200,
+   "code": null,
+   "msg": "",
+   "produced": "content=\"ok\" reasoning=0ch finish=stop"
+  },
+  "responses": {
+   "status": 200,
+   "code": null,
+   "msg": "",
+   "produced": "output=[message] status=completed"
+  },
+  "messages": {
+   "status": 200,
+   "code": null,
+   "msg": "",
+   "produced": "content=[text] stop=end_turn"
+  }
+ },
+ {
+  "model": "glm-5.3",
+  "chat": {
+   "status": 200,
+   "code": null,
+   "msg": "",
+   "produced": "content=\"ok\" reasoning=45ch finish=stop"
+  },
+  "responses": {
+   "status": 200,
+   "code": null,
+   "msg": "",
+   "produced": "output=[reasoning] status=incomplete"
+  },
+  "messages": {
+   "status": 200,
+   "code": null,
+   "msg": "",
+   "produced": "content=[thinking,text] stop=max_tokens"
+  }
+ },
+ {
+  "model": "kimi-k2.6",
+  "chat": {
+   "status": 200,
+   "code": null,
+   "msg": "",
+   "produced": "content=\"\" reasoning=80ch finish=length"
+  },
+  "responses": {
+   "status": 200,
+   "code": null,
+   "msg": "",
+   "produced": "output=[reasoning] status=incomplete"
+  },
+  "messages": {
+   "status": 200,
+   "code": null,
+   "msg": "",
+   "produced": "content=[thinking] stop=max_tokens"
+  }
+ },
+ {
+  "model": "minimax-m3",
+  "chat": {
+   "status": 200,
+   "code": null,
+   "msg": "",
+   "produced": "content=\"\" reasoning=65ch finish=length"
+  },
+  "responses": {
+   "status": 200,
+   "code": null,
+   "msg": "",
+   "produced": "output=[reasoning] status=incomplete"
+  },
+  "messages": {
+   "status": 200,
+   "code": null,
+   "msg": "",
+   "produced": "content=[thinking] stop=max_tokens"
+  }
+ },
+ {
+  "model": "qwen3.8-27b",
+  "chat": {
+   "status": 200,
+   "code": null,
+   "msg": "",
+   "produced": "content=\"\" reasoning=63ch finish=length"
+  },
+  "responses": {
+   "status": 404,
+   "code": "model_not_available",
+   "msg": "qwen3.8-27b does not support openai_responses protocol",
+   "produced": "n/a"
+  },
+  "messages": {
+   "status": 200,
+   "code": null,
+   "msg": "",
+   "produced": "content=[thinking] stop=max_tokens"
+  }
+ }
+]

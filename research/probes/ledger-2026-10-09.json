@@ -1,0 +1,1402 @@
+[
+ {
+  "name": "matrix chat intern-s2",
+  "path": "chat/completions",
+  "model": "intern-s2",
+  "status": 200,
+  "ms": 9430,
+  "billed": true,
+  "input": 15,
+  "output": 16,
+  "ink": 0,
+  "request_id": "req_b755ca85-3ce6-418f-bb55-41096f141c21",
+  "note": "finish=length",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": null,
+      "reasoning_content": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *",
+      "tool_calls": null
+     },
+     "finish_reason": "length"
+    }
+   ],
+   "created": 1791509888,
+   "id": "156117",
+   "model": "Intern-S2",
+   "object": "chat.completion",
+   "request_id": "req_b755ca85-3ce6-418f-bb55-41096f141c21",
+   "usage": {
+    "prompt_tokens": 15,
+    "total_tokens": 31,
+    "completion_tokens": 16,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   }
+  }
+ },
+ {
+  "name": "matrix responses intern-s2",
+  "path": "responses",
+  "model": "intern-s2",
+  "status": 404,
+  "ms": 1203,
+  "billed": false,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "request_id": "req_bd41e581-3903-4544-a8a5-7d7e5aeb38d1",
+  "note": "{\"error\":{\"message\":\"intern-s2 does not support openai_responses protocol\",\"type\":\"model_not_available\",\"param\":null,\"code\":\"model_not_available\",\"trace_id\":\"dbc232e4bafc9af61b310d",
+  "body": {
+   "error": {
+    "message": "intern-s2 does not support openai_responses protocol",
+    "type": "model_not_available",
+    "param": null,
+    "code": "model_not_available",
+    "trace_id": "dbc232e4bafc9af61b310dff6a8d60cb"
+   },
+   "request_id": "req_bd41e581-3903-4544-a8a5-7d7e5aeb38d1"
+  }
+ },
+ {
+  "name": "matrix responses intern-s2 (retry)",
+  "path": "responses",
+  "model": "intern-s2",
+  "status": 404,
+  "ms": 1232,
+  "billed": false,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "request_id": "req_e45394c4-87c3-47e6-bd61-d5426a46a74e",
+  "note": "{\"error\":{\"message\":\"intern-s2 does not support openai_responses protocol\",\"type\":\"model_not_available\",\"param\":null,\"code\":\"model_not_available\",\"trace_id\":\"8b97d7f8110faf8bd8f9d1",
+  "body": {
+   "error": {
+    "message": "intern-s2 does not support openai_responses protocol",
+    "type": "model_not_available",
+    "param": null,
+    "code": "model_not_available",
+    "trace_id": "8b97d7f8110faf8bd8f9d1e095bc704f"
+   },
+   "request_id": "req_e45394c4-87c3-47e6-bd61-d5426a46a74e"
+  }
+ },
+ {
+  "name": "matrix messages intern-s2",
+  "path": "messages",
+  "model": "intern-s2",
+  "status": 200,
+  "ms": 23523,
+  "billed": true,
+  "input": 15,
+  "output": 16,
+  "ink": 0,
+  "request_id": "req_bd219602-2849-47a0-becc-98ac0d9f0346",
+  "note": "finish=max_tokens",
+  "body": {
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *"
+    }
+   ],
+   "id": "134606",
+   "model": "Intern-S2",
+   "request_id": "req_bd219602-2849-47a0-becc-98ac0d9f0346",
+   "role": "assistant",
+   "stop_reason": "max_tokens",
+   "type": "message",
+   "usage": {
+    "input_tokens": 15,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 16
+   }
+  }
+ },
+ {
+  "name": "matrix chat Agents-A1",
+  "path": "chat/completions",
+  "model": "Agents-A1",
+  "status": 200,
+  "ms": 1433,
+  "billed": true,
+  "input": 15,
+  "output": 16,
+  "ink": 0,
+  "request_id": "req_f7ae6105-720d-4263-9753-39baed8f3782",
+  "note": "finish=length",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "",
+      "reasoning_content": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *",
+      "tool_calls": null
+     },
+     "finish_reason": "length"
+    }
+   ],
+   "created": 1791509987,
+   "id": "a7025c727cb146cd94f19aa3994aad5e",
+   "model": "agents-a1",
+   "object": "chat.completion",
+   "request_id": "req_f7ae6105-720d-4263-9753-39baed8f3782",
+   "usage": {
+    "prompt_tokens": 15,
+    "total_tokens": 31,
+    "completion_tokens": 16,
+    "prompt_tokens_details": null,
+    "reasoning_tokens": 16
+   }
+  }
+ },
+ {
+  "name": "matrix responses Agents-A1",
+  "path": "responses",
+  "model": "Agents-A1",
+  "status": 404,
+  "ms": 1046,
+  "billed": false,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "request_id": "req_ad07d24a-de82-4bf4-a310-8b587283e1a6",
+  "note": "{\"error\":{\"message\":\"Agents-A1 does not support openai_responses protocol\",\"type\":\"model_not_available\",\"param\":null,\"code\":\"model_not_available\",\"trace_id\":\"e6b22e93e92338a6021df4",
+  "body": {
+   "error": {
+    "message": "Agents-A1 does not support openai_responses protocol",
+    "type": "model_not_available",
+    "param": null,
+    "code": "model_not_available",
+    "trace_id": "e6b22e93e92338a6021df437401c5de5"
+   },
+   "request_id": "req_ad07d24a-de82-4bf4-a310-8b587283e1a6"
+  }
+ },
+ {
+  "name": "matrix responses Agents-A1 (retry)",
+  "path": "responses",
+  "model": "Agents-A1",
+  "status": 404,
+  "ms": 1208,
+  "billed": false,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "request_id": "req_d443fdfe-6340-434d-9ce0-71c0a7f88168",
+  "note": "{\"error\":{\"message\":\"Agents-A1 does not support openai_responses protocol\",\"type\":\"model_not_available\",\"param\":null,\"code\":\"model_not_available\",\"trace_id\":\"fcb540b09b139947a5e2ce",
+  "body": {
+   "error": {
+    "message": "Agents-A1 does not support openai_responses protocol",
+    "type": "model_not_available",
+    "param": null,
+    "code": "model_not_available",
+    "trace_id": "fcb540b09b139947a5e2ce4d64fba3be"
+   },
+   "request_id": "req_d443fdfe-6340-434d-9ce0-71c0a7f88168"
+  }
+ },
+ {
+  "name": "matrix messages Agents-A1",
+  "path": "messages",
+  "model": "Agents-A1",
+  "status": 200,
+  "ms": 1583,
+  "billed": true,
+  "input": 15,
+  "output": 16,
+  "ink": 0,
+  "request_id": "req_7ee124a2-162d-4551-a18b-a5d4743b82ed",
+  "note": "finish=max_tokens",
+  "body": {
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *"
+    }
+   ],
+   "id": "56c0d4d8a81849f88350445f70df9813",
+   "model": "agents-a1",
+   "request_id": "req_7ee124a2-162d-4551-a18b-a5d4743b82ed",
+   "role": "assistant",
+   "stop_reason": "max_tokens",
+   "type": "message",
+   "usage": {
+    "input_tokens": 15,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 16
+   }
+  }
+ },
+ {
+  "name": "matrix chat Atria-Dawn-Preview",
+  "path": "chat/completions",
+  "model": "Atria-Dawn-Preview",
+  "status": 200,
+  "ms": 18594,
+  "billed": true,
+  "input": 17,
+  "output": 14,
+  "ink": 0,
+  "request_id": "req_09b99a82-aa29-417d-91fb-427084efcb31",
+  "note": "finish=stop",
+  "body": {
+   "choices": [
+    {
+     "finish_reason": "stop",
+     "index": 0,
+     "message": {
+      "content": "ok",
+      "role": "assistant",
+      "reasoning_content": "The user wants me to reply with exactly \"ok\"."
+     }
+    }
+   ],
+   "created": 1791510064,
+   "id": "chatcmpl-___prefill_addr_198.51.100.7:7101___decode_addr_198.51.100.4:7100_b2b8e413a90342d6bea6b02718a9a9dc",
+   "model": "Atria-Dawn-Preview",
+   "object": "chat.completion",
+   "request_id": "req_09b99a82-aa29-417d-91fb-427084efcb31",
+   "usage": {
+    "completion_tokens": 14,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": null,
+     "audio_tokens": null,
+     "reasoning_tokens": 11,
+     "rejected_prediction_tokens": null
+    },
+    "prompt_tokens": 17,
+    "prompt_tokens_details": null,
+    "total_tokens": 31
+   }
+  }
+ },
+ {
+  "name": "matrix responses Atria-Dawn-Preview",
+  "path": "responses",
+  "model": "Atria-Dawn-Preview",
+  "status": 200,
+  "ms": 5115,
+  "billed": true,
+  "input": 17,
+  "output": 14,
+  "ink": 0,
+  "request_id": "req_26a5f1f4-a563-4a71-826d-11a4421d8d97",
+  "note": "finish=completed",
+  "body": {
+   "background": false,
+   "created_at": 1791510080,
+   "frequency_penalty": 0,
+   "id": "resp_a685211525d0cd1e",
+   "incomplete_details": null,
+   "instructions": null,
+   "max_output_tokens": 16,
+   "metadata": null,
+   "model": "Atria-Dawn-Preview",
+   "object": "response",
+   "output": [
+    {
+     "id": "rs_a2fefd93d87faf31",
+     "summary": [],
+     "type": "reasoning",
+     "content": [
+      {
+       "text": "The user wants me to reply with exactly \"ok\".",
+       "type": "reasoning_text"
+      }
+     ],
+     "encrypted_content": null,
+     "status": null
+    },
+    {
+     "id": "msg_9a8aa31b618f4811",
+     "content": [
+      {
+       "annotations": [],
+       "text": "ok",
+       "type": "output_text",
+       "logprobs": null
+      }
+     ],
+     "role": "assistant",
+     "status": "completed",
+     "type": "message",
+     "phase": null
+    }
+   ],
+   "parallel_tool_calls": true,
+   "presence_penalty": 0,
+   "previous_response_id": null,
+   "reasoning": null,
+   "request_id": "req_26a5f1f4-a563-4a71-826d-11a4421d8d97",
+   "service_tier": "auto",
+   "status": "completed",
+   "temperature": 1,
+   "text": null,
+   "tool_choice": "none",
+   "tools": [],
+   "top_p": 0.95,
+   "truncation": "disabled",
+   "usage": {
+    "input_tokens": 17,
+    "input_tokens_details": {
+     "cached_tokens": 17,
+     "input_tokens_per_turn": [],
+     "cached_tokens_per_turn": []
+    },
+    "output_tokens": 14,
+    "output_tokens_details": {
+     "reasoning_tokens": 11,
+     "tool_output_tokens": 0,
+     "output_tokens_per_turn": [],
+     "tool_output_tokens_per_turn": []
+    },
+    "total_tokens": 31
+   },
+   "user": null
+  }
+ },
+ {
+  "name": "matrix messages Atria-Dawn-Preview",
+  "path": "messages",
+  "model": "Atria-Dawn-Preview",
+  "status": 200,
+  "ms": 5650,
+  "billed": true,
+  "input": 17,
+  "output": 15,
+  "ink": 0,
+  "request_id": "req_9b27864b-1792-49dc-8a0c-1868355cfbac",
+  "note": "finish=end_turn",
+  "body": {
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "The user is asking me to reply with exactly \"ok\".",
+     "signature": "82a805ef31d6487488431f40db7d13ea"
+    },
+    {
+     "type": "text",
+     "text": "ok"
+    }
+   ],
+   "id": "chatcmpl-___prefill_addr_198.51.100.6:7100___decode_addr_198.51.100.4:7100_2f13c0e828d44702bd86a90104d0d92c",
+   "model": "Atria-Dawn-Preview",
+   "request_id": "req_9b27864b-1792-49dc-8a0c-1868355cfbac",
+   "role": "assistant",
+   "stop_reason": "end_turn",
+   "type": "message",
+   "usage": {
+    "input_tokens": 17,
+    "output_tokens": 15
+   }
+  }
+ },
+ {
+  "name": "matrix chat deepseek-v4-flash-0731",
+  "path": "chat/completions",
+  "model": "deepseek-v4-flash-0731",
+  "status": 200,
+  "ms": 2607,
+  "billed": true,
+  "input": 88,
+  "output": 14,
+  "ink": 0.000144,
+  "request_id": "req_9594e29d-86af-4113-8613-6ebee91ea47b",
+  "note": "finish=stop",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "reasoning_content": "We need to reply exactly \"ok\". No other text.",
+      "content": "ok"
+     },
+     "finish_reason": "stop",
+     "logprobs": null
+    }
+   ],
+   "created": 1791510119,
+   "id": "chatcmpl-9754273b-4d73-9586-bbf6-8f14557a3c67",
+   "model": "deepseek-v4-flash-0731",
+   "object": "chat.completion",
+   "request_id": "req_9594e29d-86af-4113-8613-6ebee91ea47b",
+   "usage": {
+    "prompt_tokens": 88,
+    "total_tokens": 102,
+    "completion_tokens": 14,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 12
+    }
+   }
+  }
+ },
+ {
+  "name": "matrix responses deepseek-v4-flash-0731",
+  "path": "responses",
+  "model": "deepseek-v4-flash-0731",
+  "status": 200,
+  "ms": 3837,
+  "billed": true,
+  "input": 88,
+  "output": 16,
+  "ink": 0.000152,
+  "request_id": "req_660b2ce5-8435-4c1e-b25c-133382102492",
+  "note": "finish=incomplete",
+  "body": {
+   "background": false,
+   "created_at": 1791510133,
+   "frequency_penalty": 0,
+   "id": "resp_a393c7afb2567b13",
+   "incomplete_details": {
+    "reason": "max_output_tokens"
+   },
+   "instructions": null,
+   "max_output_tokens": 16,
+   "metadata": null,
+   "model": "dsv4-flash-vision",
+   "object": "response",
+   "output": [
+    {
+     "id": "rs_a226132128898d31",
+     "summary": [],
+     "type": "reasoning",
+     "content": [
+      {
+       "text": "The user is asking me to reply with exactly \"ok\". This is a straightforward",
+       "type": "reasoning_text"
+      }
+     ],
+     "encrypted_content": null,
+     "status": null
+    }
+   ],
+   "parallel_tool_calls": true,
+   "presence_penalty": 0,
+   "previous_response_id": null,
+   "reasoning": null,
+   "request_id": "req_660b2ce5-8435-4c1e-b25c-133382102492",
+   "service_tier": "auto",
+   "status": "incomplete",
+   "temperature": 1,
+   "text": null,
+   "tool_choice": "none",
+   "tools": [],
+   "top_p": 1,
+   "truncation": "disabled",
+   "usage": {
+    "input_tokens": 88,
+    "input_tokens_details": {
+     "cached_tokens": 0,
+     "input_tokens_per_turn": [],
+     "cached_tokens_per_turn": []
+    },
+    "output_tokens": 16,
+    "output_tokens_details": {
+     "reasoning_tokens": 16,
+     "tool_output_tokens": 0,
+     "output_tokens_per_turn": [],
+     "tool_output_tokens_per_turn": []
+    },
+    "total_tokens": 104
+   },
+   "user": null
+  }
+ },
+ {
+  "name": "matrix messages deepseek-v4-flash-0731",
+  "path": "messages",
+  "model": "deepseek-v4-flash-0731",
+  "status": 200,
+  "ms": 31290,
+  "billed": true,
+  "input": 88,
+  "output": 16,
+  "ink": 0.000152,
+  "request_id": "req_ccbe3cdf-bc0c-4f28-b3fc-b654f67783cf",
+  "note": "finish=max_tokens",
+  "body": {
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "The user is asking me to reply with exactly \"ok\". This is a simple",
+     "signature": "9600c1800ef945e6ae913e2baa356796"
+    }
+   ],
+   "id": "chatcmpl-f74d8051-68db-42c0-9dee-5c3b585d7626",
+   "model": "dsv4-flash-vision",
+   "request_id": "req_ccbe3cdf-bc0c-4f28-b3fc-b654f67783cf",
+   "role": "assistant",
+   "stop_reason": "max_tokens",
+   "type": "message",
+   "usage": {
+    "input_tokens": 88,
+    "output_tokens": 16,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0
+   }
+  }
+ },
+ {
+  "name": "matrix chat deepseek-v4-flash-vision",
+  "path": "chat/completions",
+  "model": "deepseek-v4-flash-vision",
+  "status": 200,
+  "ms": 6440,
+  "billed": true,
+  "input": 88,
+  "output": 16,
+  "ink": 0.000152,
+  "request_id": "req_822ce07a-9976-449a-a1d1-b67ee4453a32",
+  "note": "finish=length",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": null,
+      "reasoning_content": "The user wants me to reply with exactly \"ok\". This is a very simple"
+     },
+     "finish_reason": "length"
+    }
+   ],
+   "created": 1791510190,
+   "id": "chatcmpl-18c6da4e-abe9-4876-b3be-037f7277c376",
+   "model": "dsv4-flash-vision",
+   "object": "chat.completion",
+   "request_id": "req_822ce07a-9976-449a-a1d1-b67ee4453a32",
+   "usage": {
+    "prompt_tokens": 88,
+    "total_tokens": 104,
+    "completion_tokens": 16,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "created_cache_tokens": 0,
+     "multimodal_tokens": null
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 16
+    }
+   }
+  }
+ },
+ {
+  "name": "matrix responses deepseek-v4-flash-vision",
+  "path": "responses",
+  "model": "deepseek-v4-flash-vision",
+  "status": 200,
+  "ms": 1575,
+  "billed": true,
+  "input": 88,
+  "output": 16,
+  "ink": 0.000152,
+  "request_id": "req_d7c52418-30fd-4cb4-8564-e483e15396a6",
+  "note": "finish=incomplete",
+  "body": {
+   "background": false,
+   "created_at": 1791510207,
+   "frequency_penalty": 0,
+   "id": "resp_b95ce04209a980ba",
+   "incomplete_details": {
+    "reason": "max_output_tokens"
+   },
+   "instructions": null,
+   "max_output_tokens": 16,
+   "metadata": null,
+   "model": "dsv4-flash-vision",
+   "object": "response",
+   "output": [
+    {
+     "id": "rs_bc061cc6230719bc",
+     "summary": [],
+     "type": "reasoning",
+     "content": [
+      {
+       "text": "The user wants me to reply with exactly \"ok\". This is a simple instruction",
+       "type": "reasoning_text"
+      }
+     ],
+     "encrypted_content": null,
+     "status": null
+    }
+   ],
+   "parallel_tool_calls": true,
+   "presence_penalty": 0,
+   "previous_response_id": null,
+   "reasoning": null,
+   "request_id": "req_d7c52418-30fd-4cb4-8564-e483e15396a6",
+   "service_tier": "auto",
+   "status": "incomplete",
+   "temperature": 1,
+   "text": null,
+   "tool_choice": "none",
+   "tools": [],
+   "top_p": 1,
+   "truncation": "disabled",
+   "usage": {
+    "input_tokens": 88,
+    "input_tokens_details": {
+     "cached_tokens": 0,
+     "input_tokens_per_turn": [],
+     "cached_tokens_per_turn": []
+    },
+    "output_tokens": 16,
+    "output_tokens_details": {
+     "reasoning_tokens": 16,
+     "tool_output_tokens": 0,
+     "output_tokens_per_turn": [],
+     "tool_output_tokens_per_turn": []
+    },
+    "total_tokens": 104
+   },
+   "user": null
+  }
+ },
+ {
+  "name": "matrix messages deepseek-v4-flash-vision",
+  "path": "messages",
+  "model": "deepseek-v4-flash-vision",
+  "status": 200,
+  "ms": 1638,
+  "billed": true,
+  "input": 88,
+  "output": 16,
+  "ink": 0.000152,
+  "request_id": "req_d5bd258b-9b9c-40fc-b96a-e09928f404b9",
+  "note": "finish=max_tokens",
+  "body": {
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "The user wants me to reply with exactly \"ok\". My response should be just",
+     "signature": "bc7e840a5a7a4df6bc41c3977e2167fe"
+    }
+   ],
+   "id": "chatcmpl-cdad6df1-302f-4889-ada4-fee8c4a52281",
+   "model": "dsv4-flash-vision",
+   "request_id": "req_d5bd258b-9b9c-40fc-b96a-e09928f404b9",
+   "role": "assistant",
+   "stop_reason": "max_tokens",
+   "type": "message",
+   "usage": {
+    "input_tokens": 88,
+    "output_tokens": 16,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0
+   }
+  }
+ },
+ {
+  "name": "matrix chat deepseek-v4-pro-0813",
+  "path": "chat/completions",
+  "model": "deepseek-v4-pro-0813",
+  "status": 200,
+  "ms": 1385,
+  "billed": true,
+  "input": 9,
+  "output": 2,
+  "ink": 0.0000675,
+  "request_id": "req_9b915777-bd5b-4c07-87ba-0bf688d3e157",
+  "note": "finish=stop",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok",
+      "reasoning_content": null
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "created": 1791510232,
+   "id": "chatcmpl-6c86bf22-1ad4-983e-a663-0546a96f8aee",
+   "model": "deepseek-v4-pro-0813",
+   "object": "chat.completion",
+   "request_id": "req_9b915777-bd5b-4c07-87ba-0bf688d3e157",
+   "usage": {
+    "prompt_tokens": 9,
+    "total_tokens": 11,
+    "completion_tokens": 2,
+    "prompt_tokens_details": null
+   }
+  }
+ },
+ {
+  "name": "matrix responses deepseek-v4-pro-0813",
+  "path": "responses",
+  "model": "deepseek-v4-pro-0813",
+  "status": 200,
+  "ms": 1556,
+  "billed": true,
+  "input": 9,
+  "output": 2,
+  "ink": 0.0000675,
+  "request_id": "req_312963c0-217d-4039-bc7a-fbdd4408a772",
+  "note": "finish=completed",
+  "body": {
+   "background": false,
+   "created_at": 1791510245,
+   "frequency_penalty": 0,
+   "id": "resp_8cf95d312f3267d3",
+   "incomplete_details": null,
+   "instructions": null,
+   "max_output_tokens": 16,
+   "metadata": null,
+   "model": "deepseek-v4-pro-0813",
+   "object": "response",
+   "output": [
+    {
+     "id": "msg_8642f1ccfe312ab5",
+     "content": [
+      {
+       "annotations": [],
+       "text": "ok",
+       "type": "output_text",
+       "logprobs": null
+      }
+     ],
+     "role": "assistant",
+     "status": "completed",
+     "type": "message",
+     "phase": null
+    }
+   ],
+   "parallel_tool_calls": true,
+   "presence_penalty": 0,
+   "previous_response_id": null,
+   "reasoning": null,
+   "request_id": "req_312963c0-217d-4039-bc7a-fbdd4408a772",
+   "service_tier": "auto",
+   "status": "completed",
+   "temperature": 1,
+   "text": null,
+   "tool_choice": "none",
+   "tools": [],
+   "top_p": 1,
+   "truncation": "disabled",
+   "usage": {
+    "input_tokens": 9,
+    "input_tokens_details": {
+     "cached_tokens": 0,
+     "input_tokens_per_turn": [],
+     "cached_tokens_per_turn": []
+    },
+    "output_tokens": 2,
+    "output_tokens_details": {
+     "reasoning_tokens": 0,
+     "tool_output_tokens": 0,
+     "output_tokens_per_turn": [],
+     "tool_output_tokens_per_turn": []
+    },
+    "total_tokens": 11
+   },
+   "user": null
+  }
+ },
+ {
+  "name": "matrix messages deepseek-v4-pro-0813",
+  "path": "messages",
+  "model": "deepseek-v4-pro-0813",
+  "status": 200,
+  "ms": 2741,
+  "billed": true,
+  "input": 9,
+  "output": 2,
+  "ink": 0.0000675,
+  "request_id": "req_5dbdbbb8-43b4-486d-b6f9-8de78e1bbc47",
+  "note": "finish=end_turn",
+  "body": {
+   "content": [
+    {
+     "type": "text",
+     "text": "ok"
+    }
+   ],
+   "id": "chatcmpl-6b7211a7-97b9-4f75-89b4-9b733790d511",
+   "model": "deepseek-v4-pro-0813",
+   "request_id": "req_5dbdbbb8-43b4-486d-b6f9-8de78e1bbc47",
+   "role": "assistant",
+   "stop_reason": "end_turn",
+   "type": "message",
+   "usage": {
+    "input_tokens": 9,
+    "output_tokens": 2
+   }
+  }
+ },
+ {
+  "name": "matrix chat glm-5.3",
+  "path": "chat/completions",
+  "model": "glm-5.3",
+  "status": 200,
+  "ms": 1551,
+  "billed": true,
+  "input": 17,
+  "output": 14,
+  "ink": 0.000528,
+  "request_id": "req_541353e5-5826-42bc-9309-c8bfca8dd208",
+  "note": "finish=stop",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "ok",
+      "reasoning_content": "The user wants me to reply with exactly \"ok\"."
+     },
+     "finish_reason": "stop"
+    }
+   ],
+   "created": 1791510271,
+   "id": "chatcmpl-803363c3-4d55-4dab-8ec6-ed09ea6831ef",
+   "model": "glm-5.3",
+   "object": "chat.completion",
+   "request_id": "req_541353e5-5826-42bc-9309-c8bfca8dd208",
+   "usage": {
+    "prompt_tokens": 17,
+    "total_tokens": 31,
+    "completion_tokens": 14,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "created_cache_tokens": 0,
+     "multimodal_tokens": null
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 11
+    }
+   }
+  }
+ },
+ {
+  "name": "matrix responses glm-5.3",
+  "path": "responses",
+  "model": "glm-5.3",
+  "status": 200,
+  "ms": 1506,
+  "billed": true,
+  "input": 17,
+  "output": 16,
+  "ink": 0.000584,
+  "request_id": "req_bc2680fa-4693-4f67-9dd8-da3b6198f1ef",
+  "note": "finish=incomplete",
+  "body": {
+   "background": false,
+   "created_at": 1791510283,
+   "frequency_penalty": 0,
+   "id": "resp_9bb105f8aaa746bb",
+   "incomplete_details": {
+    "reason": "max_output_tokens"
+   },
+   "instructions": null,
+   "max_output_tokens": 16,
+   "metadata": null,
+   "model": "glm-5.3",
+   "object": "response",
+   "output": [
+    {
+     "id": "rs_a5bfce42f7bbcc43",
+     "summary": [],
+     "type": "reasoning",
+     "content": [
+      {
+       "text": "The user is asking me to reply with exactly \"ok\". This is a simple",
+       "type": "reasoning_text"
+      }
+     ],
+     "encrypted_content": null,
+     "status": null
+    }
+   ],
+   "parallel_tool_calls": true,
+   "presence_penalty": 0,
+   "previous_response_id": null,
+   "reasoning": null,
+   "request_id": "req_bc2680fa-4693-4f67-9dd8-da3b6198f1ef",
+   "service_tier": "auto",
+   "status": "incomplete",
+   "temperature": 1,
+   "text": null,
+   "tool_choice": "none",
+   "tools": [],
+   "top_p": 0.95,
+   "truncation": "disabled",
+   "usage": {
+    "input_tokens": 17,
+    "input_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0,
+     "input_tokens_per_turn": [],
+     "cached_tokens_per_turn": []
+    },
+    "output_tokens": 16,
+    "output_tokens_details": {
+     "reasoning_tokens": 16,
+     "tool_output_tokens": 0,
+     "output_tokens_per_turn": [],
+     "tool_output_tokens_per_turn": []
+    },
+    "total_tokens": 33
+   },
+   "user": null
+  }
+ },
+ {
+  "name": "matrix messages glm-5.3",
+  "path": "messages",
+  "model": "glm-5.3",
+  "status": 200,
+  "ms": 2013,
+  "billed": true,
+  "input": 17,
+  "output": 16,
+  "ink": 0.000584,
+  "request_id": "req_a7894083-aa4f-4047-9549-bd04380211b1",
+  "note": "finish=max_tokens",
+  "body": {
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "The user has asked me to reply with exactly \"ok\". This is",
+     "signature": "80b62f72ae4c4b5ebe8c9137"
+    },
+    {
+     "type": "text",
+     "text": "ok"
+    }
+   ],
+   "id": "msg_20261009094456cb75a4f6b9f24687",
+   "model": "glm-5.3",
+   "request_id": "req_a7894083-aa4f-4047-9549-bd04380211b1",
+   "role": "assistant",
+   "stop_reason": "max_tokens",
+   "stop_sequence": null,
+   "type": "message",
+   "usage": {
+    "input_tokens": 17,
+    "output_tokens": 16,
+    "cache_read_input_tokens": 0,
+    "server_tool_use": {
+     "web_search_requests": 0
+    },
+    "service_tier": "standard"
+   }
+  }
+ },
+ {
+  "name": "matrix chat kimi-k2.6",
+  "path": "chat/completions",
+  "model": "kimi-k2.6",
+  "status": 200,
+  "ms": 1343,
+  "billed": true,
+  "input": 13,
+  "output": 16,
+  "ink": 0.0005165,
+  "request_id": "req_559a1c34-c0e7-432c-b029-00c1aa81b30d",
+  "note": "finish=length",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": null,
+      "reasoning_content": " The user wants me to reply with exactly \"ok\". No punctuation, no capitalization"
+     },
+     "finish_reason": "length"
+    }
+   ],
+   "created": 1791510309,
+   "id": "chatcmpl-b9d16cfd-55c4-41f3-9a1d-7baa10556c93",
+   "model": "kimi-k2.6",
+   "object": "chat.completion",
+   "request_id": "req_559a1c34-c0e7-432c-b029-00c1aa81b30d",
+   "usage": {
+    "prompt_tokens": 13,
+    "total_tokens": 29,
+    "completion_tokens": 16,
+    "prompt_tokens_details": null
+   }
+  }
+ },
+ {
+  "name": "matrix responses kimi-k2.6",
+  "path": "responses",
+  "model": "kimi-k2.6",
+  "status": 200,
+  "ms": 1414,
+  "billed": true,
+  "input": 13,
+  "output": 16,
+  "ink": 0.0005165,
+  "request_id": "req_5c6455f2-32a3-4a83-ac0c-fe052fc11a9b",
+  "note": "finish=incomplete",
+  "body": {
+   "background": false,
+   "created_at": 1791510321,
+   "frequency_penalty": 0,
+   "id": "resp_bb916dad5742baee",
+   "incomplete_details": {
+    "reason": "max_output_tokens"
+   },
+   "instructions": null,
+   "max_output_tokens": 16,
+   "metadata": null,
+   "model": "kimi-k2.6",
+   "object": "response",
+   "output": [
+    {
+     "id": "rs_9f5c3b38a86ae30c",
+     "summary": [],
+     "type": "reasoning",
+     "content": [
+      {
+       "text": " The user wants me to reply with exactly: \"ok\"\n\nThis is a simple",
+       "type": "reasoning_text"
+      }
+     ],
+     "encrypted_content": null,
+     "status": null
+    }
+   ],
+   "parallel_tool_calls": true,
+   "presence_penalty": 0,
+   "previous_response_id": null,
+   "reasoning": null,
+   "request_id": "req_5c6455f2-32a3-4a83-ac0c-fe052fc11a9b",
+   "service_tier": "auto",
+   "status": "incomplete",
+   "temperature": 1,
+   "text": null,
+   "tool_choice": "none",
+   "tools": [],
+   "top_p": 1,
+   "truncation": "disabled",
+   "usage": {
+    "input_tokens": 13,
+    "input_tokens_details": {
+     "cached_tokens": 0,
+     "input_tokens_per_turn": [],
+     "cached_tokens_per_turn": []
+    },
+    "output_tokens": 16,
+    "output_tokens_details": {
+     "reasoning_tokens": 0,
+     "tool_output_tokens": 0,
+     "output_tokens_per_turn": [],
+     "tool_output_tokens_per_turn": []
+    },
+    "total_tokens": 29
+   },
+   "user": null
+  }
+ },
+ {
+  "name": "matrix messages kimi-k2.6",
+  "path": "messages",
+  "model": "kimi-k2.6",
+  "status": 200,
+  "ms": 1350,
+  "billed": true,
+  "input": 13,
+  "output": 16,
+  "ink": 0.0005165,
+  "request_id": "req_3fdc685f-0aa2-4288-af5b-a9012f68476d",
+  "note": "finish=max_tokens",
+  "body": {
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": " The user wants me to reply with exactly \"ok\". No punctuation, no capitalization",
+     "signature": "1aa3724f580b48a3a55ec31b7351bc98"
+    }
+   ],
+   "id": "chatcmpl-d4db1ded-80c0-43fb-98eb-f12b3d8fba1c",
+   "model": "kimi-k2.6",
+   "request_id": "req_3fdc685f-0aa2-4288-af5b-a9012f68476d",
+   "role": "assistant",
+   "stop_reason": "max_tokens",
+   "type": "message",
+   "usage": {
+    "input_tokens": 13,
+    "output_tokens": 16
+   }
+  }
+ },
+ {
+  "name": "matrix chat minimax-m3",
+  "path": "chat/completions",
+  "model": "minimax-m3",
+  "status": 200,
+  "ms": 31388,
+  "billed": true,
+  "input": 181,
+  "output": 16,
+  "ink": 0.0005145,
+  "request_id": "req_41fa9cfc-4702-4432-bc87-534d8044b76b",
+  "note": "finish=length",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [],
+      "reasoning_content": "The user is asking me to reply with exactly \"ok\". I should follow"
+     },
+     "finish_reason": "length"
+    }
+   ],
+   "created": 1791510346,
+   "id": "chatcmpl-da36ae5c-9e84-4835-8d14-6bbb6c52f58f",
+   "model": "minimax-m3",
+   "object": "chat.completion",
+   "request_id": "req_41fa9cfc-4702-4432-bc87-534d8044b76b",
+   "usage": {
+    "prompt_tokens": 181,
+    "total_tokens": 197,
+    "completion_tokens": 16,
+    "prompt_tokens_details": null
+   }
+  }
+ },
+ {
+  "name": "matrix responses minimax-m3",
+  "path": "responses",
+  "model": "minimax-m3",
+  "status": 200,
+  "ms": 1316,
+  "billed": true,
+  "input": 181,
+  "output": 16,
+  "ink": 0.0005145,
+  "request_id": "req_e8019654-d595-4640-8a52-75dd2cf270c7",
+  "note": "finish=incomplete",
+  "body": {
+   "background": false,
+   "created_at": 1791510388,
+   "frequency_penalty": 0,
+   "id": "resp_bb0149f80040f51e",
+   "incomplete_details": {
+    "reason": "max_output_tokens"
+   },
+   "instructions": null,
+   "max_output_tokens": 16,
+   "metadata": null,
+   "model": "minimax-m3",
+   "object": "response",
+   "output": [
+    {
+     "id": "rs_a0118c733e6c275d",
+     "summary": [],
+     "type": "reasoning",
+     "content": [
+      {
+       "text": "The user is asking me to reply with exactly \"ok\". This is a",
+       "type": "reasoning_text"
+      }
+     ],
+     "encrypted_content": null,
+     "status": null
+    }
+   ],
+   "parallel_tool_calls": true,
+   "presence_penalty": 0,
+   "previous_response_id": null,
+   "reasoning": null,
+   "request_id": "req_e8019654-d595-4640-8a52-75dd2cf270c7",
+   "service_tier": "auto",
+   "status": "incomplete",
+   "temperature": 1,
+   "text": null,
+   "tool_choice": "none",
+   "tools": [],
+   "top_p": 0.95,
+   "truncation": "disabled",
+   "usage": {
+    "input_tokens": 181,
+    "input_tokens_details": {
+     "cached_tokens": 128,
+     "input_tokens_per_turn": [],
+     "cached_tokens_per_turn": []
+    },
+    "output_tokens": 16,
+    "output_tokens_details": {
+     "reasoning_tokens": 15,
+     "tool_output_tokens": 0,
+     "output_tokens_per_turn": [],
+     "tool_output_tokens_per_turn": []
+    },
+    "total_tokens": 197
+   },
+   "user": null
+  }
+ },
+ {
+  "name": "matrix messages minimax-m3",
+  "path": "messages",
+  "model": "minimax-m3",
+  "status": 200,
+  "ms": 1417,
+  "billed": true,
+  "input": 181,
+  "output": 16,
+  "ink": 0.0005145,
+  "request_id": "req_c7355fc6-67d7-4e77-98b3-833c19cdc42e",
+  "note": "finish=max_tokens",
+  "body": {
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "The user is asking me to reply with exactly \"ok\". This is a",
+     "signature": "726de0e61a374739b53acde4064fd886"
+    }
+   ],
+   "id": "chatcmpl-aa50aac8-f16f-4038-af5b-bf31e8f6eec5",
+   "model": "minimax-m3",
+   "request_id": "req_c7355fc6-67d7-4e77-98b3-833c19cdc42e",
+   "role": "assistant",
+   "stop_reason": "max_tokens",
+   "type": "message",
+   "usage": {
+    "input_tokens": 181,
+    "output_tokens": 16
+   }
+  }
+ },
+ {
+  "name": "matrix chat qwen3.8-27b",
+  "path": "chat/completions",
+  "model": "qwen3.8-27b",
+  "status": 200,
+  "ms": 1567,
+  "billed": true,
+  "input": 57,
+  "output": 16,
+  "ink": 0.0000888,
+  "request_id": "req_94999a1d-494f-4596-9c12-cf4cc335c1ac",
+  "note": "finish=length",
+  "body": {
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": null,
+      "reasoning_content": "The user wants me to reply with exactly \"ok\". This is a simple,"
+     },
+     "finish_reason": "length"
+    }
+   ],
+   "created": 1791510413,
+   "id": "chatcmpl-39563441-291d-4767-a977-737caec90d3f",
+   "model": "qwen3.8-27b-fp8",
+   "object": "chat.completion",
+   "request_id": "req_94999a1d-494f-4596-9c12-cf4cc335c1ac",
+   "usage": {
+    "prompt_tokens": 57,
+    "total_tokens": 73,
+    "completion_tokens": 16,
+    "prompt_tokens_details": null,
+    "completion_tokens_details": {
+     "reasoning_tokens": 16
+    }
+   }
+  }
+ },
+ {
+  "name": "matrix responses qwen3.8-27b",
+  "path": "responses",
+  "model": "qwen3.8-27b",
+  "status": 404,
+  "ms": 1097,
+  "billed": false,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "request_id": "req_0790bf5b-1733-4bf3-b174-43e2584ef6d7",
+  "note": "{\"error\":{\"message\":\"qwen3.8-27b does not support openai_responses protocol\",\"type\":\"model_not_available\",\"param\":null,\"code\":\"model_not_available\",\"trace_id\":\"4a82e45c4436e55f7c6e",
+  "body": {
+   "error": {
+    "message": "qwen3.8-27b does not support openai_responses protocol",
+    "type": "model_not_available",
+    "param": null,
+    "code": "model_not_available",
+    "trace_id": "4a82e45c4436e55f7c6eca39bd8211ce"
+   },
+   "request_id": "req_0790bf5b-1733-4bf3-b174-43e2584ef6d7"
+  }
+ },
+ {
+  "name": "matrix responses qwen3.8-27b (retry)",
+  "path": "responses",
+  "model": "qwen3.8-27b",
+  "status": 404,
+  "ms": 874,
+  "billed": false,
+  "input": 0,
+  "output": 0,
+  "ink": 0,
+  "request_id": "req_aff0a0ff-d01f-408c-975b-5f7d6ea03c54",
+  "note": "{\"error\":{\"message\":\"qwen3.8-27b does not support openai_responses protocol\",\"type\":\"model_not_available\",\"param\":null,\"code\":\"model_not_available\",\"trace_id\":\"f75245c00acaadbd17f7",
+  "body": {
+   "error": {
+    "message": "qwen3.8-27b does not support openai_responses protocol",
+    "type": "model_not_available",
+    "param": null,
+    "code": "model_not_available",
+    "trace_id": "f75245c00acaadbd17f7282605ffb381"
+   },
+   "request_id": "req_aff0a0ff-d01f-408c-975b-5f7d6ea03c54"
+  }
+ },
+ {
+  "name": "matrix messages qwen3.8-27b",
+  "path": "messages",
+  "model": "qwen3.8-27b",
+  "status": 200,
+  "ms": 1406,
+  "billed": true,
+  "input": 57,
+  "output": 16,
+  "ink": 0.0000888,
+  "request_id": "req_e72b51c5-2bf1-4260-9ff5-6a09a3dec818",
+  "note": "finish=max_tokens",
+  "body": {
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "Thinking:\n\nThe user wants me to reply with exactly \"ok\".\nI",
+     "signature": "e3c894855c574f7eb1b9438b43360a6d"
+    }
+   ],
+   "id": "chatcmpl-06379096-004f-41c7-bbbd-df884567ee8f",
+   "model": "qwen3.8-27b-fp8",
+   "request_id": "req_e72b51c5-2bf1-4260-9ff5-6a09a3dec818",
+   "role": "assistant",
+   "stop_reason": "max_tokens",
+   "type": "message",
+   "usage": {
+    "input_tokens": 57,
+    "output_tokens": 16
+   }
+  }
+ }
+]

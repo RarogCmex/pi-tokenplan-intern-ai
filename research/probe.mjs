@@ -867,6 +867,61 @@ const CASES = {
     await post("chat/completions", {}, { name: "empty body chat", model: null });
   },
 
+  // 12. surface × model matrix: which of the three documented wire APIs is
+  //     actually live for which model. The docs publish a matrix; this measures
+  //     it. Bounded to 16 output tokens per call (~0.003 墨点 for all seven paid
+  //     models together), and a 404 is retried once after a pause because this
+  //     gateway's model_not_available was measured to be transient.
+  "surface-matrix": async () => {
+    const models = Object.keys(PRICES);
+    const rows = [];
+    for (const m of models) {
+      const row = { model: m };
+      for (const surface of ["chat", "responses", "messages"]) {
+        let r;
+        for (let attempt = 1; attempt <= 2; attempt++) {
+          if (surface === "chat")
+            r = await post("chat/completions", clampMaxTokens({ model: m, messages: SAY_OK, max_tokens: 16 }, "max_tokens"), {
+              name: `matrix chat ${m}${attempt > 1 ? " (retry)" : ""}`, model: m,
+            });
+          else if (surface === "responses")
+            r = await post("responses", { model: m, input: "Reply with exactly: ok", max_output_tokens: 16 }, {
+              name: `matrix responses ${m}${attempt > 1 ? " (retry)" : ""}`, model: m,
+            });
+          else
+            r = await post("messages", { model: m, max_tokens: 16, messages: [{ role: "user", content: "Reply with exactly: ok" }] }, {
+              name: `matrix messages ${m}${attempt > 1 ? " (retry)" : ""}`, model: m, auth: "anthropic",
+            });
+          if (r.status !== 404 || attempt === 2) break;
+          console.log(`    [404] ${m}/${surface}: waiting 20s and retrying once (this code was measured transient)`);
+          await sleep(20_000);
+        }
+        const err = r.body?.error ?? r.body?.error ?? null;
+        let produced = "n/a";
+        if (r.status === 200) {
+          if (surface === "chat") {
+            const msg = r.body?.choices?.[0]?.message ?? {};
+            produced = `content=${JSON.stringify((msg.content ?? "").trim().slice(0, 24))} reasoning=${(msg.reasoning_content ?? "").length}ch finish=${r.body?.choices?.[0]?.finish_reason}`;
+          } else if (surface === "responses") {
+            const kinds = (r.body?.output ?? []).map((o) => o.type);
+            produced = `output=[${kinds.join(",")}] status=${r.body?.status}`;
+          } else {
+            const kinds = (r.body?.content ?? []).map((o) => o.type);
+            produced = `content=[${kinds.join(",")}] stop=${r.body?.stop_reason}`;
+          }
+        }
+        row[surface] = { status: r.status, code: err?.code ?? err?.type ?? null, msg: (err?.message ?? "").slice(0, 90), produced };
+        console.log(`    ${m.padEnd(26)} ${surface.padEnd(10)} http=${r.status} ${row[surface].code ?? ""} ${produced}`);
+      }
+      rows.push(row);
+    }
+    console.log("\n=== matrix summary ===");
+    console.log("model".padEnd(26) + "chat".padEnd(12) + "responses".padEnd(12) + "messages");
+    for (const row of rows)
+      console.log(row.model.padEnd(26) + String(row.chat.status).padEnd(12) + String(row.responses.status).padEnd(12) + String(row.messages.status));
+    writeFileSync(join(HERE, "probes", `surface-matrix-${new Date().toISOString().slice(0, 10)}.json`), JSON.stringify(rows, null, 1));
+  },
+
   // 7. Responses surface (only Atria-Dawn-Preview is free + Responses-capable)
   //    max_output_tokens 8 was rejected with "must be at least 16" — a floor
   //    that no doc mentions, disclosed by a free pre-inference 400.

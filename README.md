@@ -68,8 +68,17 @@ price table on 2026-10-08.
 ‡ the docs claim image input for `deepseek-v4-pro-0813`; the listing does not, and
 the model settled it — see "Silent failures" below.
 
-`Responses` / `Anthropic` columns are what the platform documents for the model.
-Neither column is served by this plugin (see Surfaces).
+`Responses` / `Anthropic` columns were documented by the platform and then
+**measured per model on 2026-10-09** (`research/probes/surface-matrix-2026-10-09.json`);
+the two agree exactly. Neither column is served by this plugin (see Surfaces).
+
+One measurement artifact worth knowing before reading anything into that matrix: at
+the 16-token floor most models return only reasoning — Responses answers
+`status: "incomplete"` with `output: [reasoning]` and no message item, and
+Anthropic answers `stop_reason: "max_tokens"` with `content: [thinking]`. That is
+the forced-thinker budget being eaten (T27 in the pitfalls catalog), not a surface
+failure; `Atria-Dawn-Preview` and `deepseek-v4-pro-0813` both reached
+`completed`/`end_turn` with visible text at the same cap.
 
 The catalog is the baseline; `GET /v1/models` is layered on top at refresh time,
 **additively and for unknown ids only**, so a model the platform adds during the
@@ -172,8 +181,8 @@ because "we didn't look" and "we looked and it isn't there" are different claims
 |---|---|---|
 | `POST /v1/chat/completions` | **in use** — the only registered surface | measured 2026-10-08: streaming, tools, images, usage, `finish_reason`, `[DONE]` |
 | `GET /v1/models` (+ `GET /v1/models/{id}`) | **in use** for discovery and key validation | measured 2026-10-08; documented free. The per-id GET returns a byte-identical entry |
-| `POST /v1/responses` | **exists, verified working, deliberately not registered** | measured 2026-10-08 on Atria-Dawn-Preview: 200, `output` carrying a `reasoning` item and an `output_text` item, `usage.output_tokens_details.reasoning_tokens: 12`. Not registered because Chat Completions already covers all ten models including tools; Responses is documented stateless (`previous_response_id` → 404), so it would add a second way to fail without adding a capability. It also has an undocumented floor: `max_output_tokens` must be ≥ 16 (measured 400) |
-| `POST /v1/messages` | **exists, verified working, deliberately not registered** | measured 2026-10-08 on intern-s2 with `x-api-key` + `anthropic-version`: 200, native `thinking` content blocks, `stop_reason`, cache token fields. pi has an Anthropic adapter, so this is a real option — but registering a second provider id for the same key and models buys nothing today and doubles the error surface |
+| `POST /v1/responses` | **exists, live for 7 of 10 models, deliberately not registered** | measured 2026-10-09 on all ten: 200 for the seven the docs list, `404 model_not_available` with `"… does not support openai_responses protocol"` for `intern-s2`, `Agents-A1` and `qwen3.8-27b` (each retried after 20 s, so not the transient 404). Shape: `output` carrying `reasoning` and/or `message` items, `usage.output_tokens_details.reasoning_tokens`. Not registered because Chat Completions covers all ten including tools; Responses is stateless (`previous_response_id` → 404) and has an undocumented floor (`max_output_tokens` ≥ 16, measured 400) |
+| `POST /v1/messages` | **exists, live for all 10, deliberately not registered** | measured 2026-10-09 on all ten with `x-api-key` + `anthropic-version: 2023-06-01`: 200 everywhere, native `thinking` / `text` content blocks, `stop_reason`, cache token fields. pi has an Anthropic adapter, so this is a real option — but a second provider id for the same key and models buys nothing today and doubles the error surface |
 | `/v1/completions`, `/v1/embeddings`, `/v1/images/generations`, `/v1/audio/{transcriptions,speech}`, `/v1/rerank`, `/v1/files`, `/v1/batches`, `/v1/key`, `/v1/credits`, `/v1/pricing` | **checked and absent** as of 2026-10-08 | each answers the gateway's route-absent shape: 19 bytes of `text/plain` `404 page not found`, no JSON envelope. There are no non-chat modalities to leave out — the gateway has none |
 | `/api/v1/…`, `/v1/v1/…`, `/`, `/health`, `/version` | **checked and absent** as of 2026-10-08 | same 19-byte 404. One blog claims the OpenAI base is `…/v1/v1`; measured false |
 | `?page=`, `?limit=`, `?category=` on the listing | **checked, ignored** as of 2026-10-08 | identical 10 570-byte body for all three; there is no pagination to handle |
@@ -274,11 +283,12 @@ Recon and probes, 2026-10-08, one account, one key:
 
 | | |
 |---|---|
-| calls made | 113 (96 recon + 17 live-harness) |
-| accepted (2xx) | 64 |
-| rejected before inference | 49 |
-| **total spend** | **0.019310 墨点** (≈0.19% of a 10-墨点 grant) |
-| per model | glm-5.3 0.008832 · deepseek-v4-pro-0813 0.008685 · deepseek-v4-flash-vision 0.000655 · minimax-m3 0.000447 · kimi-k2.6 0.000300 · qwen3.8-27b 0.000271 · deepseek-v4-flash-0731 0.000120 · intern-s2 / Agents-A1 / Atria-Dawn-Preview 0.000000 |
+| calls made | 146 (96 recon + 17 live-harness + 33 surface matrix) |
+| accepted (2xx) | 91 |
+| rejected before inference | 55 |
+| **total spend** | **0.025384 墨点** (≈0.25% of a 10-墨点 grant) |
+| per model | glm-5.3 0.010528 · deepseek-v4-pro-0813 0.008887 · minimax-m3 0.001991 · kimi-k2.6 0.001850 · deepseek-v4-flash-vision 0.001111 · deepseek-v4-flash-0731 0.000568 · qwen3.8-27b 0.000448 · intern-s2 / Agents-A1 / Atria-Dawn-Preview 0.000000 |
+| dates | recon, live harness and docs mirror 2026-10-08; surface matrix 2026-10-09 |
 | evidence | `research/probes/ledger-2026-10-08.json`, `research/probes/live-ledger-2026-10-08.json` |
 | raw bodies | `research/probes/2026-10-08-*.json` (listing + all ten per-model GETs) |
 | platform docs | `research/tokenplan-doc/` — 19 markdown files mirrored from the CDN URLs hardcoded in the console SPA bundle |

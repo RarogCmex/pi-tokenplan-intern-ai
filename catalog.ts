@@ -64,10 +64,20 @@ export interface InkPrice {
 }
 
 /**
- * Which wire surfaces the platform documents for the model
- * (docs table, 2026-10-08). Kept in the catalog because the README prints it and
- * because a future build may register `/v1/responses`; nothing here changes what
- * this plugin sends today (Chat Completions only).
+ * Which wire surfaces are live for the model.
+ *
+ * Documented in `quick-start/04-model-limits-and-pricing.md` and then **measured
+ * on 2026-10-09** across all ten models × all three surfaces
+ * (`research/probes/surface-matrix-2026-10-09.json`, 33 calls, 0.006073 墨点):
+ * the docs and the gateway agree exactly. Chat Completions and Anthropic Messages
+ * answer 200 for all ten; Responses answers 200 for seven and
+ * `404 model_not_available` for the other three, with a message that names the
+ * reason — `"intern-s2 does not support openai_responses protocol"` — and survives
+ * a 20 s retry, so it is a real per-surface entitlement and not the transient 404
+ * this gateway also produces (see errors.ts).
+ *
+ * Kept in the catalog because the README prints it and because a future build may
+ * register `/v1/responses`; nothing here changes what this plugin sends today.
  */
 export interface SurfaceSupport {
   chatCompletions: boolean;
@@ -310,9 +320,9 @@ export const CATALOG: readonly CatalogEntry[] = [
     input: ["text", "image"],
     ink: { hit: 0.1, miss: 0.8, out: 2.7 },
     limitedTimeFree: false,
-    // Docs list no Responses support for this model (nor for intern-s2 or
-    // Agents-A1); not probed, since probing an unsupported surface costs a call
-    // and the answer would not change what this plugin registers.
+    // No Responses support per the docs, and measured 2026-10-09: 404
+    // "qwen3.8-27b does not support openai_responses protocol", twice with a 20 s
+    // gap. Chat Completions and Anthropic Messages both answer 200.
     surfaces: { chatCompletions: true, responses: false, anthropicMessages: true },
     note:
       "Cheapest third-party model here. Its upstream enforces prompt+max_tokens ≤ window and " +
