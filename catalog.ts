@@ -130,12 +130,19 @@ export interface CatalogEntry {
  *     contains 3 tokens..."`.
  *
  * pi sends `max_tokens = model.maxTokens` and compacts at
- * `contextWindow − reserveTokens` (default 16384, `dist/core/settings-manager.js:11`
- * on pi 1.1.0). Publishing 16384 makes the two agree: at the compaction
- * boundary the prompt is `window − 16384` and the sum is exactly `window`, so
- * limit 2 is never tripped by a session that pi is managing. Publishing the
- * model's real ceiling instead would make pi's own requests fail upstream the
- * moment the prompt carried a single token.
+ * `contextWindow − reserveTokens` (default 16384: `SETTINGS_DEFAULTS.compaction`,
+ * `dist/core/settings-defaults.js:10`, compared by `shouldCompact`,
+ * `dist/core/compaction/compaction.js:173-176`, pi 1.4.0). Publishing 16384 makes
+ * the two agree: at the compaction boundary the prompt is `window − 16384` and the
+ * sum is exactly `window`, so limit 2 is never tripped by a session that pi is
+ * managing. Publishing the model's real ceiling instead would make pi's own
+ * requests fail upstream the moment the prompt carried a single token.
+ *
+ * pi 1.4.0 narrowed what `reserveTokens` does without changing this arithmetic:
+ * it now only decides *when* compaction starts, because `generateSummary()`
+ * ignores the parameter and a summary request goes out with the model's output
+ * limit — for this catalog the same 16384. A compaction summary is therefore
+ * bounded by exactly the rule above, like every other request pi builds here.
  *
  * 16384 is also enough output room for these models' reasoning: they are forced
  * thinkers (see `NO_THINKING_CONTROL`), and reasoning tokens come out of

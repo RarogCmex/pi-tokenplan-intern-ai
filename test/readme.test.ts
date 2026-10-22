@@ -117,10 +117,12 @@ describe("the README model table matches the catalog", () => {
     assert.match(README, /TOKENPLAN_API_KEY/);
   });
 
-  test("the README does not claim a pi version other than the one it was built against", () => {
+  test("the README does not claim a pi version other than the ones it was verified against", () => {
     // Per the house convention: a support claim names the tool and the version it
-    // was verified with. If the host moves, this sentence has to be re-earned.
-    assert.match(README, /pi 1\.1\.0 \/ pi-ai 1\.1\.0/);
+    // was verified with. If the host moves, this sentence has to be re-earned —
+    // 1.4.0 offline (typecheck, suite, runtime load), 1.1.0 for the gateway runs.
+    assert.match(README, /built against pi 1\.1\.0 \/ pi-ai 1\.1\.0/);
+    assert.match(README, /re-verified on pi 1\.4\.0 \/ pi-ai 1\.4\.0/);
     assert.match(README, /No claim is made about any other pi\s+version/);
   });
 });

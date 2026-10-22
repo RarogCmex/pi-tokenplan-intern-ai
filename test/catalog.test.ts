@@ -21,7 +21,8 @@ import {
   PUBLISHED_MAX_TOKENS,
 } from "../catalog.ts";
 
-/** pi's default `reserveTokens` (pi 1.1.0 dist/core/settings-manager.js:11). The
+/** pi's default `reserveTokens` (pi 1.4.0 `dist/core/settings-defaults.js:10`,
+ *  read by `shouldCompact`, `dist/core/compaction/compaction.js:173-176`). The
  *  catalog's maxTokens is chosen to match it; see PUBLISHED_MAX_TOKENS. */
 const PI_DEFAULT_RESERVE_TOKENS = 16_384;
 

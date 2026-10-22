@@ -243,7 +243,7 @@ describe("buildTokenPlanProvider", () => {
     // createProvider turns the config's `fetchModels` into the Provider's
     // `refreshModels`; that is the seam pi calls to overlay the live listing.
     assert.equal(typeof provider.refreshModels, "function");
-    assert.equal(typeof provider.filterModels, "undefined", "no entitlement filter in 0.1.0 — see README § Non-goals");
+    assert.equal(typeof provider.filterModels, "undefined", "no entitlement filter in 0.1.x — see README § Non-goals");
   });
 
   test("serves the curated catalog synchronously, each model pinned to one surface", () => {

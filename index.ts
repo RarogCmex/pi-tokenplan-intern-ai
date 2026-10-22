@@ -9,11 +9,13 @@
  * an error layer that separates the two conditions this gateway reports as
  * HTTP 429.
  *
- * Built and measured on pi 1.1.0 / pi-ai 1.1.0 (2026-10-08).
+ * Built and measured on pi 1.1.0 / pi-ai 1.1.0 (2026-10-08); re-verified offline
+ * on pi 1.4.0 / pi-ai 1.4.0 (2026-10-22) — see README § What is verified.
  *
- * pi 1.1.0 boundaries: `message_end` rewrites the error bubble, and `turn_end`
- * appends a persistent `custom_message` in the TUI only. There is deliberately
- * **no** `before_provider_request` hook — see the comment where it would be.
+ * pi boundaries (1.1.0, unchanged in 1.4.0): `message_end` rewrites the error
+ * bubble, and `turn_end` appends a persistent `custom_message` in the TUI only.
+ * There is deliberately **no** `before_provider_request` hook — see the comment
+ * where it would be.
  */
 
 // NOTE on this import: pi's extension loader aliases the bare
@@ -36,7 +38,7 @@ import { buildTokenPlanProvider } from "./provider.ts";
  *
  * Why not re-derive it at `turn_end`: pi applies the `message_end` replacement in
  * place on the stored message (`_replaceMessageInPlace`,
- * pi-coding-agent/dist/core/agent-session.js:864-877, pi 1.1.0), so `turn_end` sees
+ * pi-coding-agent/dist/core/agent-session.js:883-896, pi 1.4.0), so `turn_end` sees
  * the *rewrite*. Substring-matching the rewrite is a trap in both directions — the
  * auth rewrite quotes `quota_exceeded` to contrast it, and the throttle rewrite
  * quotes it to warn against it, so a naive `includes("quota_exceeded")` test labelled

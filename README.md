@@ -16,12 +16,14 @@ surfaces      POST /v1/responses         for 7 models (preferred)
               POST /v1/chat/completions  for the 3 that Responses does not serve
               (TOKENPLAN_INTERN_AI_SURFACE=chat moves all ten back)
 models        10, three of them 0 墨点 as of 2026-10-08
-built against pi 1.1.0 / pi-ai 1.1.0, Node v26.10.0
+built against pi 1.1.0 / pi-ai 1.1.0, re-verified on pi 1.4.0 / pi-ai 1.4.0, Node v26.10.0
 ```
 
 Not to be confused with the other things called "Token Plan": Alibaba Bailian,
 Tencent TokenHub and qianwenai all sell products under that name, with different
-base URLs, key formats and error codes. pi itself ships `qwen-token-plan`. Hence
+base URLs, key formats and error codes. pi itself ships `qwen-token-plan`, plus the
+three regional `xiaomi-token-plan-{cn,ams,sgp}` providers — Xiaomi's, whose 1.4.0
+default-model change to `mimo-v2.6-pro` touches no id in this catalog. Hence
 the deliberately long provider id, and the platform's own OpenClaw guide making
 the same choice (`tokenplan-intern`).
 
@@ -107,7 +109,10 @@ The gateway enforces two limits, both measured on 2026-10-08:
 pi sends `max_tokens = model.maxTokens` and compacts at `contextWindow −
 reserveTokens` (default 16 384). Publishing 16 384 makes the two agree exactly at
 the compaction boundary; publishing the real ceiling would make pi's own requests
-fail upstream as soon as the prompt carried a token.
+fail upstream as soon as the prompt carried a token. Since pi 1.4.0
+`reserveTokens` only decides *when* compaction starts — `generateSummary()`
+ignores it and a summary request goes out with the model's output limit, which
+here is the same 16 384 — so the arithmetic covers compaction summaries too.
 
 16 384 is also enough room for the reasoning these models do — see below.
 
@@ -340,7 +345,7 @@ another gateway's recorded body), and asserted against pi's **real**
 
 One ordering fact shapes the `turn_end` half: pi applies a `message_end`
 replacement **in place on the stored message**
-(`pi-coding-agent/dist/core/agent-session.js:864-877`, 1.1.0), so `turn_end` reads
+(`pi-coding-agent/dist/core/agent-session.js:883-896`, 1.4.0), so `turn_end` reads
 the *rewrite*, not the raw body. Substring-matching the rewrite mislabels cases,
 because both the auth and the throttle rewrites quote `quota_exceeded` in order to
 contrast themselves with it — a first version of this plugin classified both as
@@ -358,6 +363,51 @@ Responses surface was added, all checks passing both times; and the extension
 loaded in a real pi process on both surfaces.** No claim is made about any other pi
 version, and none is made about the Anthropic surface beyond "it answers 200 for all
 ten models".
+
+Re-verified **offline** on pi 1.4.0 / pi-ai 1.4.0 (2026-10-22, `tsc`
+7.1.0-dev.20260823.1, `@types/node` 26.6.5): typecheck clean against the linked
+1.4.0 packages, the offline suite green at 213 tests, and the extension loaded in a
+real pi 1.4.0 process — `pi --offline -ne -e ./index.ts --list-models` with a dead
+key and an isolated `PI_CODING_AGENT_DIR` lists the same ten models with the same
+windows, `max-out` 16.4K and `thinking no`, so registration and the catalog survive
+the host update with no network and no 墨点 spent. `live/check.ts` was **not**
+re-run: its generating checks spend 墨点 from a beta grant that cannot be topped up,
+and "0 墨点" is a measured property of the three 限时免费 models as of 2026-10-08,
+not a standing promise. Every gateway number above therefore remains the
+2026-10-08/09 one, and this re-verification claims the host side only.
+
+The 1.2.0 → 1.4.0 changelog delta, walked against this code:
+
+- **1.4.0 — `generateSummary()`/`generateSummaryWithUsage()` ignore
+  `reserveTokens`**, and `compaction.reserveTokens` now only decides *when*
+  compaction starts. This catalog's `maxTokens` argument rests on that setting, so
+  it was re-derived against 1.4.0 instead of assumed: the trigger is still
+  `contextTokens > contextWindow − reserveTokens` (16 384 by default), and a summary
+  request goes out with `max_tokens = model.maxTokens` — the same 16 384 every
+  other request here carries, so `prompt + max_tokens` stays inside the window on
+  the compaction path as well. Recorded in § Why `max_tokens` is 16 384 and in
+  `PUBLISHED_MAX_TOKENS`.
+- **1.4.0 — the Xiaomi Token Plan default moved to `mimo-v2.6-pro`**
+  (`mimo-v2.5-pro` left pi's catalog). That is
+  `xiaomi-token-plan-{cn,ams,sgp}`, a different gateway: no id in this catalog is
+  Xiaomi's and none changed here. The disambiguation note at the top now names
+  those providers so the next reader does not have to re-derive it.
+- **Checked and not touched.** No `before_agent_start` handler, so neither the 1.2.0
+  union on `messageType` nor the busy-while-starting rules (`ctx.isIdle()`,
+  `pi.sendUserMessage()` requiring `deliverAs`) apply; no `before_provider_headers`,
+  so the 1.4.0 move of attribution headers into pi-ai's client identity does not
+  either; the experimental stack 1.2.0 removed (`./client`, `@earendil-works/pi-client`,
+  `pi-protocol`, `pi-server`, `chord`) was never imported; the plugin ships no
+  theme, `settings.json` or `models.json`, so the 1.2.0 `$schema` publication has
+  nothing to attach to; `kimi-coding`'s mandatory `/v1` (1.3.0) and the
+  Copilot/NVIDIA default moves (1.4.0) are other providers. The imports that do
+  exist were re-resolved by hand on 1.4.0: the bare `@earendil-works/pi-ai`
+  specifier in `index.ts` (the loader still aliases it to the compat entrypoint)
+  and the two `*.lazy` subpaths plus `getAgentDir` in `live/check.ts`.
+  Line citations name the pi version they were read from; of the ones 1.4.0 moved,
+  the two that carry weight — `_replaceMessageInPlace` and the `reserveTokens`
+  default — are re-cited to 1.4.0, and the rest are covered by tests that drive
+  pi-ai's real adapters rather than by a line number.
 
 Recon and probes, 2026-10-08 and 2026-10-09, one account, one key:
 
@@ -477,7 +527,7 @@ sha256 was compared before and after: unchanged). All calls on 0-墨点 models.
   not probed, since two models already proved the mechanism and a third would only
   spend 墨点).
 
-## Non-goals for 0.1.0
+## Non-goals for 0.1.x
 
 Each of these is a decision with a reason, not an oversight:
 
@@ -563,8 +613,8 @@ research/     evidence: docs mirror, probe ledgers, recon notes, the probe harne
 Two host notes, because the ground moves: `pi` in PATH resolved to the **nvm**
 prefix (1.1.0) while `~/.local` held **1.0.4** during this build — always print
 which prefix resolved before believing a green run. And pi 1.1.0 bundles
-`@types/node` 26.6.4, where `assert.ok(cond, maybeString)` no longer typechecks;
-the suite avoids that shape.
+`@types/node` 26.6.4 (1.4.0 bundles 26.6.5), where `assert.ok(cond, maybeString)`
+no longer typechecks; the suite avoids that shape.
 
 ## Sources
 
@@ -578,7 +628,11 @@ the suite avoids that shape.
   tokens, contact `tokenplan@pjlab.org.cn`.
 - pi-ai 1.1.0 `dist/api/openai-completions.js`, `dist/utils/retry.js`,
   `dist/utils/overflow.js`, `dist/models.d.ts`; pi-coding-agent 1.1.0
-  `dist/core/settings-manager.js`.
+  `dist/core/settings-manager.js`. Re-read on 1.4.0 (same files, shifted line
+  numbers; the settings defaults moved to `dist/core/settings-defaults.js` and the
+  compaction trigger to `dist/core/compaction/compaction.js`) — citations in this
+  README and in the code name the version they were taken from, and the behaviour
+  behind each is what the offline suite asserts against the linked packages.
 
 ## License
 
