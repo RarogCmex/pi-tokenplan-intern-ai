@@ -16,7 +16,8 @@ surfaces      POST /v1/responses         for 7 models (preferred)
               POST /v1/chat/completions  for the 3 that Responses does not serve
               (TOKENPLAN_INTERN_AI_SURFACE=chat moves all ten back)
 models        10, three of them 0 墨点 as of 2026-10-08
-built against pi 1.1.0 / pi-ai 1.1.0, re-verified on pi 1.4.0 / pi-ai 1.4.0, Node v26.10.0
+built against pi 1.1.0 / pi-ai 1.1.0, re-verified on pi 1.4.0 / pi-ai 1.4.0 and on
+pi 1.5.0 / pi-ai 1.5.0 (2026-11-03), Node v26.10.0
 ```
 
 Not to be confused with the other things called "Token Plan": Alibaba Bailian,
@@ -375,6 +376,26 @@ re-run: its generating checks spend 墨点 from a beta grant that cannot be topp
 and "0 墨点" is a measured property of the three 限时免费 models as of 2026-10-08,
 not a standing promise. Every gateway number above therefore remains the
 2026-10-08/09 one, and this re-verification claims the host side only.
+
+Re-verified **offline** on pi 1.5.0 / pi-ai 1.5.0 (2026-11-03, `tsc` 5.9.3,
+`@types/node` 26.6.5): typecheck clean against the linked 1.5.0 packages, the
+offline suite green at 213 tests, and the extension loaded in a real pi 1.5.0
+process — `pi --offline -ne -e ./index.ts --list-models` with a dead key and an
+isolated `PI_CODING_AGENT_DIR` lists the same ten models with the same windows
+and `thinking no`. `live/check.ts` was not re-run: its generating checks spend
+墨点 from a beta grant that cannot be topped up. The one real 1.5.0 break was
+fixed: pi-ai 1.5.0 no longer re-exports TypeBox, so `Type` is imported from
+`typebox` (linked from the host by `scripts/link-pi.mjs`) in `live/check.ts` and
+`test/wire-format.test.ts`; the test assertions are unchanged. What 1.5.0 does
+and does not reach this package: the package `CHANGELOG.md` is adopted (first
+release, read by default from the root); the pi-schema tool-argument validation
+and coercion contract does not apply (this package registers no tools);
+`keyHint()`/`keyText()` need a custom tool renderer (none); `blocked` on
+`ctx.ui.custom()` needs an inline custom UI (`/login` uses `ui.select`/
+`ui.input`); `pi.exec()` is never called; `Usage.cost.totalFromProvider` and
+`responseModel` are filled by the host runtime; GPT-6.1 Terra, models.dev v2 and
+the changed defaults are host catalogs; MCP OAuth client registration does not
+apply.
 
 The 1.2.0 → 1.4.0 changelog delta, walked against this code:
 

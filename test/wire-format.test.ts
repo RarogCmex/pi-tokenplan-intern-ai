@@ -26,7 +26,6 @@ import { openAICompletionsApi } from "@earendil-works/pi-ai/api/openai-completio
 import { openAIResponsesApi } from "@earendil-works/pi-ai/api/openai-responses.lazy";
 import {
   normalizeContext,
-  Type,
   type AssistantMessage,
   type Context,
   type Model,
@@ -37,6 +36,9 @@ import {
   type TranscriptContext,
   type Usage,
 } from "@earendil-works/pi-ai";
+// pi 1.5.0: pi-ai no longer re-exports TypeBox; the builder comes from the
+// host's bundled `typebox` directly (see scripts/link-pi.mjs).
+import { Type } from "typebox";
 import { CATALOG, CATALOG_BY_ID, RESPONSES_MIN_OUTPUT_TOKENS } from "../catalog.ts";
 import { buildModels, DEFAULT_BASE_URL, PROVIDER_ID } from "../models.ts";
 

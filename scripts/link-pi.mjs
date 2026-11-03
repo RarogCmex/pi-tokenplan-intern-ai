@@ -28,6 +28,9 @@ const PI_PKG = "@earendil-works/pi-coding-agent";
 const LINKS = [
   [PI_PKG, PI_PKG],
   ["@earendil-works/pi-ai", `${PI_PKG}/node_modules/@earendil-works/pi-ai`],
+  // pi 1.5.0 stopped re-exporting TypeBox from pi-ai; the live harness and the
+  // wire-format test import the builder from the host's bundled `typebox`.
+  ["typebox", `${PI_PKG}/node_modules/typebox`],
   ["@types/node", `${PI_PKG}/node_modules/@types/node`],
 ];
 
