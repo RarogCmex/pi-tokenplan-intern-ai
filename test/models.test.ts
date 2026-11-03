@@ -67,8 +67,8 @@ describe("buildModels", () => {
         `${model.id}: api must follow the measured support matrix`,
       );
     }
-    assert.equal(models.filter((m) => m.api === "openai-responses").length, 7);
-    assert.equal(models.filter((m) => m.api === "openai-completions").length, 3);
+    assert.equal(models.filter((m) => m.api === "openai-responses").length, 11);
+    assert.equal(models.filter((m) => m.api === "openai-completions").length, 2);
   });
 
   test("no model claims reasoning, and none carries a thinking level map", () => {

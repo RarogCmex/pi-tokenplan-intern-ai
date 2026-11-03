@@ -47,8 +47,8 @@ const env = (values: Record<string, string | undefined>) => (name: string) => va
 describe("parseListing against the recorded body", () => {
   const parsed = parseListing(LISTING);
 
-  test("returns all ten ids, in listing order, with names", () => {
-    assert.equal(parsed.length, 10);
+  test("returns all thirteen ids, in listing order, with names", () => {
+    assert.equal(parsed.length, 13);
     assert.deepEqual(
       parsed.map((m) => m.id),
       LISTING.data.map((m: { id: string }) => m.id),
@@ -74,7 +74,7 @@ describe("parseListing against the recorded body", () => {
     assert.equal(parsed.find((m) => m.id === "Atria-Dawn-Preview")!.image, false);
     assert.deepEqual(
       parsed.filter((m) => m.image).map((m) => m.id).sort(),
-      ["Agents-A1", "deepseek-v4-flash-vision", "intern-s2", "kimi-k2.6", "qwen3.8-27b"],
+      ["Agents-A1", "Sage-A1.5", "deepseek-v4-flash-vision", "deepseek-v4.1-flash-1017", "intern-s2", "kimi-k2.6", "qwen3.8-27b"],
     );
   });
 

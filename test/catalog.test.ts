@@ -32,8 +32,8 @@ const listing = JSON.parse(
 
 describe("catalog shape", () => {
   test("has one entry per model the recorded listing returned", () => {
-    assert.equal(CATALOG.length, 10);
-    assert.equal(listing.total_count, 10);
+    assert.equal(CATALOG.length, 13);
+    assert.equal(listing.total_count, 13);
     assert.deepEqual(
       [...CATALOG.map((e) => e.id)].sort(),
       [...listing.data.map((m) => m.id)].sort(),
@@ -95,11 +95,25 @@ describe("thinking", () => {
   });
 });
 
+describe("listing parity", () => {
+  test("every id the recorded listing exposes has a catalog entry", () => {
+    // The 2026-11-03 hole: the gateway listed 13 ids while the catalog knew 10,
+    // and the three it did not know were simply unreachable from pi — no error,
+    // no warning, they just were not in /model. The fixture is the snapshot, the
+    // catalog is what ships: when they drift, the user loses models silently.
+    const listed = new Set(listing.data.map((row) => row.id));
+    const missing = [...listed].filter((id) => !CATALOG_BY_ID.has(id));
+    assert.deepEqual(missing, [], "a listed id with no catalog entry cannot be selected");
+  });
+});
+
 describe("pricing", () => {
-  test("exactly the three lab models are 限时免费, and free means all three rates are zero", () => {
+  test("exactly the five lab models are 限时免费, and free means all three rates are zero", () => {
     assert.deepEqual([...LIMITED_TIME_FREE_IDS].sort(), [
       "Agents-A1",
+      "Atria-Dawn",
       "Atria-Dawn-Preview",
+      "Sage-A1.5",
       "intern-s2",
     ]);
     for (const e of CATALOG) {
@@ -147,14 +161,16 @@ describe("pricing", () => {
 });
 
 describe("modalities", () => {
-  test("image input is claimed for exactly the five models the evidence supports", () => {
+  test("image input is claimed for exactly the six models the evidence supports", () => {
     const withImage = CATALOG.filter((e) => e.input.includes("image")).map((e) => e.id);
     assert.deepEqual(withImage.sort(), [
       "deepseek-v4-flash-vision",
+      "deepseek-v4.1-flash-1017",
       "intern-s2",
       "kimi-k2.6",
       "qwen3.8-27b",
       "Agents-A1",
+      "Sage-A1.5",
     ].sort());
   });
 
@@ -203,12 +219,12 @@ describe("windows", () => {
 });
 
 describe("surfaces", () => {
-  test("Responses is documented for seven models and absent for exactly three", () => {
+  test("Responses is documented for eleven models and absent for exactly two", () => {
     const without = CATALOG.filter((e) => !e.surfaces.responses).map((e) => e.id);
-    assert.deepEqual(without.sort(), ["Agents-A1", "intern-s2", "qwen3.8-27b"]);
+    assert.deepEqual(without.sort(), ["intern-s2", "qwen3.8-27b"]);
   });
 
-  test("all ten are documented for both the OpenAI chat and the Anthropic surface", () => {
+  test("all thirteen are documented for both the OpenAI chat and the Anthropic surface", () => {
     for (const e of CATALOG) {
       assert.equal(e.surfaces.chatCompletions, true, e.id);
       assert.equal(e.surfaces.anthropicMessages, true, e.id);

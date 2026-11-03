@@ -106,8 +106,8 @@ describe("the README model table matches the catalog", () => {
     // than left to rot. The words are the point: a number would need this test to
     // change too, which is exactly what makes it honest.
     const free = CATALOG.filter((entry) => entry.limitedTimeFree).length;
-    assert.equal(free, 3, "if this changed, the README sentence must change with it");
-    assert.match(README, /three of them 0 墨点/);
+    assert.equal(free, 5, "if this changed, the README sentence must change with it");
+    assert.match(README, /five of them 0 墨点/);
   });
 
   test("the provider id, base URL and env vars in the README are the real ones", () => {

@@ -4,6 +4,61 @@ Entries are read by pi 1.5.0 and shown under "Extension Updates" on the first fr
 launch after the package version grows. Headings must stay in the `## [x.y.z]` form —
 pi's parser (`dist/utils/changelog.js`) only recognises a version triple.
 
+## [0.2.0] - 2026-11-03
+
+### Added
+
+- **Three ids the gateway started listing but the catalog did not know**:
+  `Atria-Dawn`, `Sage-A1.5` and `deepseek-v4.1-flash-1017`. Measured
+  2026-11-03: `GET /v1/models` returns **13** rows (was 10); the three were
+  unreachable from pi until now.
+  - `Atria-Dawn` — free, text-only (proven by refusal: "I can't view images"),
+    `chat` and `responses` both 200.
+  - `Sage-A1.5` — free, vision **proven by understanding** (answered "Red" for
+    the 8×8 test PNG, `usage.prompt_tokens_details.image_tokens: 64`), forced
+    thinker: the whole `max_tokens: 32` went to `reasoning_content`.
+  - `deepseek-v4.1-flash-1017` — 1M window, listing says text+image; **not
+    billable on this account** (`429 quota_exceeded`), so everything beyond the
+    listing is its claim.
+- **`Agents-A1` serves Responses after all.** The catalog said `responses: false`
+  from a single 2026-10-09 404; on 2026-11-03 the same id answered
+  `POST /v1/responses` with 200 (`max_output_tokens` ≥ 16). This gateway also
+  returns `404 model_not_available` for an output-cap overshoot, so one call was
+  never evidence. Responses is now documented for eleven models, Chat
+  Completions for two.
+
+### Changed
+
+- The listing fixture is the **2026-11-03** body (13 rows); every count that
+  derives from it moved with it: catalog 10 → 13, 限时免费 3 → 5, image input
+  5 → 6 (the added `Sage-A1.5` and `deepseek-v4.1-flash-1017`), Responses 7 → 11.
+- README table, prose and the surface-evidence table updated; `§` marks the three
+  rows whose windows/prices are the listing's claim rather than a measurement,
+  because this account cannot bill the paid one and the other two were never
+  pushed to their limit.
+
+### Added (guards)
+
+- **A listing-parity test.** The 2026-11-03 hole was silent: the gateway listed
+  13 ids, the catalog knew 10, and the three it did not know simply could not be
+  selected — no error, no warning. The test now asserts every id in the recorded
+  listing has a catalog entry, so the next drift fails loudly instead of hiding.
+- `research/probes/2026-11-03-get-v1-models.json` (raw body) and
+  `research/probes/2026-11-03-probe.md` (what the key can and cannot buy) keep
+  the measurement rather than the memory of it.
+
+### Verified
+
+`npm test`: **217 pass / 0 fail** (204 committed + 13 assertions that moved with
+the counts), `tsc -p tsconfig.json` clean, on pi 1.5.0 / Node v26.10.0.
+
+**Live status of the key** (asked and answered 2026-11-03): it works, and it
+buys more than the free tier of the lab's own models — everything from the
+external vendors (`deepseek-*`, `glm-5.3`, `kimi-k2.6`, `minimax-m3`,
+`qwen3.8-27b`) answers `429 quota_exceeded`, i.e. the account holds no 墨点.
+So five models are usable today: `intern-s2`, `Agents-A1`, `Atria-Dawn`,
+`Atria-Dawn-Preview`, `Sage-A1.5`.
+
 ## [0.1.2] — 2026-11-03
 
 **Re-verified against pi 1.5.0** (2026-11-03): `tsc -p tsconfig.json` clean,

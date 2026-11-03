@@ -3,7 +3,7 @@
 书生·端砚 **TokenPlan** (Intern InkStone, Shanghai AI Laboratory) as a first-class
 provider for [pi](https://pi.dev).
 
-Ten chat models behind one OpenAI-compatible gateway, billed in **墨点 (ink
+Thirteen chat models behind one OpenAI-compatible gateway, billed in **墨点 (ink
 dots)** rather than any fiat currency, with **no thinking control at all**, and an
 error layer that separates the two very different conditions this gateway reports
 as HTTP 429.
@@ -12,10 +12,10 @@ as HTTP 429.
 provider id   tokenplan-intern-ai
 base URL      https://discovery-api.intern-ai.org.cn/v1     (OpenAI-compatible)
 api key       TOKENPLAN_INTERN_AI_API_KEY  or  TOKENPLAN_API_KEY  or  /login
-surfaces      POST /v1/responses         for 7 models (preferred)
-              POST /v1/chat/completions  for the 3 that Responses does not serve
-              (TOKENPLAN_INTERN_AI_SURFACE=chat moves all ten back)
-models        10, three of them 0 墨点 as of 2026-10-08
+surfaces      POST /v1/responses         for 11 models (preferred)
+              POST /v1/chat/completions  for the 2 that Responses does not serve
+              (TOKENPLAN_INTERN_AI_SURFACE=chat moves all thirteen back)
+models        13, five of them 0 墨点 as of 2026-11-03
 built against pi 1.1.0 / pi-ai 1.1.0, re-verified on pi 1.4.0 / pi-ai 1.4.0 and on
 pi 1.5.0 / pi-ai 1.5.0 (2026-11-03), Node v26.10.0
 ```
@@ -57,8 +57,11 @@ price table on 2026-10-08.
 | id | name | window | max_tokens | input | 墨点 hit/miss/out | Responses | Anthropic |
 |---|---|---:|---:|---|---:|:--:|:--:|
 | `intern-s2` | 书生-S2 | 262 144 | 16 384 | text, image | **0 / 0 / 0** 限时免费 | — | ✔ |
-| `Agents-A1` | Agents-A1 | 262 144 | 16 384 | text, image | **0 / 0 / 0** 限时免费 | — | ✔ |
+| `Agents-A1` | Agents-A1 | 262 144 | 16 384 | text, image | **0 / 0 / 0** 限时免费 | ✔ | ✔ |
 | `Atria-Dawn-Preview` | Atria-Dawn-Preview | 196 608 † | 16 384 | text | **0 / 0 / 0** 限时免费 | ✔ | ✔ |
+| `Atria-Dawn` | Atria-Dawn | 524 288 § | 16 384 | text | **0 / 0 / 0** 限时免费 | ✔ | ✔ |
+| `Sage-A1.5` | Sage-A1.5 | 524 288 § | 16 384 | text, image | **0 / 0 / 0** 限时免费 | ✔ | ✔ |
+| `deepseek-v4.1-flash-1017` | DeepSeek-V4.1-Flash-1017 | 1 048 576 | 16 384 | text, image | 0.02 / 1 / 4 § | ✔ | ✔ |
 | `deepseek-v4-flash-0731` | DeepSeek-V4-Flash-0731 | 1 048 576 | 16 384 | text | 0.02 / 1 / 4 | ✔ | ✔ |
 | `deepseek-v4-flash-vision` | DeepSeek-V4-Flash-Vision | 1 048 576 | 16 384 | text, image | 0.02 / 1 / 4 | ✔ | ✔ |
 | `deepseek-v4-pro-0813` | DeepSeek-V4-Pro-0813 | 1 048 576 | 16 384 | text ‡ | 0.15 / 4.5 / 13.5 | ✔ | ✔ |
@@ -72,13 +75,19 @@ price table on 2026-10-08.
 196 608 is accepted. Published value = highest measured-accepted.
 ‡ the docs claim image input for `deepseek-v4-pro-0813`; the listing does not, and
 the model settled it — see "Silent failures" below.
+§ listing value, not measured (the three ids added on 2026-11-03): `Atria-Dawn` and
+`Sage-A1.5` publish 524 288 and were never pushed to their limit, and
+`deepseek-v4.1-flash-1017` was never billed on this account (`429 quota_exceeded`).
+Treat these three rows as the gateway's claim, not as measurement.
 
 `Responses` / `Anthropic` columns were documented by the platform and then
 **measured per model on 2026-10-09** (`research/probes/surface-matrix-2026-10-09.json`);
-the two agree exactly. **Served on**: Responses for the seven marked ✔, Chat
-Completions for the three marked — (which answer `404 "… does not support
-openai_responses protocol"`). The Anthropic column is measured but not served (see
-Surfaces).
+the two agree except for `Agents-A1`, which answered `404 "… does not support
+openai_responses protocol"` on 2026-10-09 and **`200` on 2026-11-03** — the 404
+that the platform also uses for an output-cap overshoot, so one call is not
+evidence either way. **Served on**: Responses for the eleven marked ✔, Chat
+Completions for the two marked — (`intern-s2` and `qwen3.8-27b`). The Anthropic
+column is measured but not served (see Surfaces).
 
 One measurement artifact worth knowing before reading anything into that matrix: at
 the 16-token floor most models return only reasoning — Responses answers
@@ -100,7 +109,7 @@ untouched — the picker never empties because the gateway had a bad minute.
 
 The gateway enforces two limits, both measured on 2026-10-08:
 
-1. `max_tokens ≤ contextWindow` — its own check. At `window + 1` all ten models
+1. `max_tokens ≤ contextWindow` — its own check. At `window + 1` all thirteen models
    answer `400 "max output tokens exceed the model's context limit"`.
 2. `prompt + max_tokens ≤ contextWindow` — the *upstream's* check, in the
    upstream's words (measured on qwen3.8-27b: `"This model's maximum context
@@ -173,10 +182,10 @@ Two consequences of serving a mixed catalog, both worth knowing:
   body (pitfalls T18). Not observed failing here, not asserted to work either —
   recorded as unverified.
 
-Set `TOKENPLAN_INTERN_AI_SURFACE=chat` to move all ten models back to Chat
+Set `TOKENPLAN_INTERN_AI_SURFACE=chat` to move all thirteen models back to Chat
 Completions without an edit. Unknown ids from the live overlay always go to Chat
 Completions, whichever way the preference points: the listing does not say which
-surfaces a model serves, and chat is the one all ten share.
+surfaces a model serves, and chat is the one all thirteen share.
 
 ## There is no thinking control, and that is measured
 
@@ -196,7 +205,7 @@ returned no answer. So:
   `reasoning_content` into thinking blocks regardless of `model.reasoning`
   (`dist/api/openai-completions.js:400-424` streaming, `:1005-1010` on replay,
   verified in pi-ai 1.1.0).
-- `test/wire-format.test.ts` asserts the stronger property: for **all ten models ×
+- `test/wire-format.test.ts` asserts the stronger property: for **all thirteen models ×
   all seven thinking states**, the request bytes are identical and contain none of
   the forbidden fields — 16 on both surfaces, plus 3 more on chat
   (`max_completion_tokens`, `store`, `prompt_cache_key`) and 2 more on Responses
@@ -253,10 +262,10 @@ because "we didn't look" and "we looked and it isn't there" are different claims
 
 | surface | state | evidence |
 |---|---|---|
-| `POST /v1/chat/completions` | **in use** — for the three models Responses does not serve | measured 2026-10-08: streaming, tools, images, usage, `finish_reason`, `[DONE]` |
+| `POST /v1/chat/completions` | **in use** — for the two models Responses does not serve | measured 2026-10-08: streaming, tools, images, usage, `finish_reason`, `[DONE]` |
 | `GET /v1/models` (+ `GET /v1/models/{id}`) | **in use** for discovery and key validation | measured 2026-10-08; documented free. The per-id GET returns a byte-identical entry |
-| `POST /v1/responses` | **in use — the preferred surface**, for the 7 models that serve it | measured 2026-10-09 on all ten: 200 for the seven the docs list, `404 model_not_available` with `"… does not support openai_responses protocol"` for `intern-s2`, `Agents-A1` and `qwen3.8-27b` (each retried after 20 s, so not the transient 404). Then driven through pi's own adapter, live: `output` carrying `reasoning` and/or `message` items, `status: completed`, tools round-tripping as `function_call` items, `usage.output_tokens_details.reasoning_tokens` and `input_tokens_details.cached_tokens`. Stateless (`previous_response_id` → 404) and floored (`max_output_tokens` ≥ 16, measured 400 — pi clamps to the same 16) |
-| `POST /v1/messages` | **exists, live for all 10, deliberately not registered** | measured 2026-10-09 on all ten with `x-api-key` + `anthropic-version: 2023-06-01`: 200 everywhere, native `thinking` / `text` content blocks, `stop_reason`, cache token fields. pi has an Anthropic adapter, so this is a real option — but a second provider id for the same key and models buys nothing today and doubles the error surface |
+| `POST /v1/responses` | **in use — the preferred surface**, for the 11 models that serve it | measured 2026-10-09 on the ten then listed: 200 for the seven the docs list, `404 model_not_available` with `"… does not support openai_responses protocol"` for `intern-s2` and `qwen3.8-27b` (and for `Agents-A1` until 2026-11-03, when the same id answered 200 — see the note below) (each retried after 20 s, so not the transient 404). Then driven through pi's own adapter, live: `output` carrying `reasoning` and/or `message` items, `status: completed`, tools round-tripping as `function_call` items, `usage.output_tokens_details.reasoning_tokens` and `input_tokens_details.cached_tokens`. Stateless (`previous_response_id` → 404) and floored (`max_output_tokens` ≥ 16, measured 400 — pi clamps to the same 16) |
+| `POST /v1/messages` | **exists, live for all 13, deliberately not registered** | measured 2026-10-09 on the ten then listed, with `x-api-key` + `anthropic-version: 2023-06-01`: 200 everywhere, native `thinking` / `text` content blocks, `stop_reason`, cache token fields. pi has an Anthropic adapter, so this is a real option — but a second provider id for the same key and models buys nothing today and doubles the error surface |
 | `/v1/completions`, `/v1/embeddings`, `/v1/images/generations`, `/v1/audio/{transcriptions,speech}`, `/v1/rerank`, `/v1/files`, `/v1/batches`, `/v1/key`, `/v1/credits`, `/v1/pricing` | **checked and absent** as of 2026-10-08 | each answers the gateway's route-absent shape: 19 bytes of `text/plain` `404 page not found`, no JSON envelope. There are no non-chat modalities to leave out — the gateway has none |
 | `/api/v1/…`, `/v1/v1/…`, `/`, `/health`, `/version` | **checked and absent** as of 2026-10-08 | same 19-byte 404. One blog claims the OpenAI base is `…/v1/v1`; measured false |
 | `?page=`, `?limit=`, `?category=` on the listing | **checked, ignored** as of 2026-10-08 | identical 10 570-byte body for all three; there is no pagination to handle |
@@ -279,7 +288,7 @@ visible in a status code, which is why each is pinned by a test.
    correctly ("Red") by `intern-s2` and by `deepseek-v4-flash-vision`. Through pi
    this cannot happen at all — the adapter replaces an image part with a text
    placeholder for a model whose catalog entry has no image input, which
-   `test/wire-format.test.ts` asserts for all ten models.
+   `test/wire-format.test.ts` asserts for all thirteen models.
 3. **`404 model_not_available` does not only mean "no such model".** Measured on
    `Atria-Dawn-Preview`: four consecutive 404s while the model stayed listed in
    `GET /v1/models` and answered 200 on both chat and Responses minutes before and
@@ -362,14 +371,14 @@ Statement of the tool, per the house convention: **typecheck with `tsc`
 run against the real gateway on 2026-10-08 and again on 2026-10-09 after the
 Responses surface was added, all checks passing both times; and the extension
 loaded in a real pi process on both surfaces.** No claim is made about any other pi
-version, and none is made about the Anthropic surface beyond "it answers 200 for all
-ten models".
+version, and none is made about the Anthropic surface beyond "it answers 200 for the ten
+models listed on 2026-10-09".
 
 Re-verified **offline** on pi 1.4.0 / pi-ai 1.4.0 (2026-10-22, `tsc`
 7.1.0-dev.20260823.1, `@types/node` 26.6.5): typecheck clean against the linked
 1.4.0 packages, the offline suite green at 213 tests, and the extension loaded in a
 real pi 1.4.0 process — `pi --offline -ne -e ./index.ts --list-models` with a dead
-key and an isolated `PI_CODING_AGENT_DIR` lists the same ten models with the same
+key and an isolated `PI_CODING_AGENT_DIR` lists the same ten models the catalog held then, with the same
 windows, `max-out` 16.4K and `thinking no`, so registration and the catalog survive
 the host update with no network and no 墨点 spent. `live/check.ts` was **not**
 re-run: its generating checks spend 墨点 from a beta grant that cannot be topped up,
@@ -381,7 +390,7 @@ Re-verified **offline** on pi 1.5.0 / pi-ai 1.5.0 (2026-11-03, `tsc` 5.9.3,
 `@types/node` 26.6.5): typecheck clean against the linked 1.5.0 packages, the
 offline suite green at 213 tests, and the extension loaded in a real pi 1.5.0
 process — `pi --offline -ne -e ./index.ts --list-models` with a dead key and an
-isolated `PI_CODING_AGENT_DIR` lists the same ten models with the same windows
+isolated `PI_CODING_AGENT_DIR` lists the same thirteen models with the same windows
 and `thinking no`. `live/check.ts` was not re-run: its generating checks spend
 墨点 from a beta grant that cannot be topped up. The one real 1.5.0 break was
 fixed: pi-ai 1.5.0 no longer re-exports TypeBox, so `Type` is imported from

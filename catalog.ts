@@ -219,8 +219,12 @@ export const CATALOG: readonly CatalogEntry[] = [
     input: ["text", "image"],
     ink: { hit: 0, miss: 0, out: 0 },
     limitedTimeFree: true,
-    surfaces: { chatCompletions: true, responses: false, anthropicMessages: true },
-    note: "Forced thinker, same shape as intern-s2. Streaming verified (deltas + [DONE] + usage).",
+    // Responses was `false` here until 2026-11-03, when the same id answered
+    // `POST /v1/responses` with 200 (`output` items, `max_output_tokens` ≥ 16).
+    // The earlier reading came from one 404 that this gateway also uses for an
+    // output-cap overshoot — do not conclude either way from a single call.
+    surfaces: { chatCompletions: true, responses: true, anthropicMessages: true },
+    note: "Forced thinker, same shape as intern-s2. Streaming verified (deltas + [DONE] + usage). Responses verified 2026-11-03.",
   },
   {
     id: "Atria-Dawn-Preview",
@@ -250,6 +254,48 @@ export const CATALOG: readonly CatalogEntry[] = [
       "Least forced-thinking of the three free models: answered \"ok\" inside 8 output tokens. " +
       "Its over-cap error is a 404 model_not_available rather than a 400, so an output-cap " +
       "problem on this model reads like a delisted model — do not conclude either from one call.",
+  },
+  {
+    id: "Atria-Dawn",
+    name: "Atria-Dawn",
+    // Listing value, NOT measured: `max_context_length` and `max_tokens.max`
+    // both say 524288. Unlike Atria-Dawn-Preview (enforced cap below 262144,
+    // 404 on overshoot) this one was not pushed to its limit, so the number
+    // here is the published one and may be optimistic.
+    contextWindow: 524_288,
+    maxTokens: PUBLISHED_MAX_TOKENS,
+    input: ["text"],
+    ink: { hit: 0, miss: 0, out: 0 },
+    limitedTimeFree: true,
+    surfaces: { chatCompletions: true, responses: true, anthropicMessages: true },
+    note: "Answered 200 on both surfaces 2026-11-03 with no ink spent; window is the listing's claim, not a measurement.",
+  },
+  {
+    id: "Sage-A1.5",
+    name: "Sage-A1.5",
+    contextWindow: 524_288,
+    maxTokens: PUBLISHED_MAX_TOKENS,
+    // Listing says `text,image`; no image part was sent, so that is the
+    // listing's claim like the window above.
+    input: ["text", "image"],
+    ink: { hit: 0, miss: 0, out: 0 },
+    limitedTimeFree: true,
+    surfaces: { chatCompletions: true, responses: true, anthropicMessages: true },
+    note: "Forced thinker: the whole `max_tokens: 32` went to `reasoning_content` and `content` came back empty. Responses answered 200 on 2026-11-03.",
+  },
+  {
+    id: "deepseek-v4.1-flash-1017",
+    name: "DeepSeek-V4.1-Flash-1017",
+    contextWindow: 1_048_576,
+    maxTokens: PUBLISHED_MAX_TOKENS,
+    input: ["text", "image"],
+    // Listing advertises `reasoning` among the parameters; the model itself was
+    // never billed here (429 quota_exceeded, no ink on this account), so the
+    // price and the surface flags are the listing's claims.
+    ink: { hit: 0.02, miss: 1, out: 4 },
+    limitedTimeFree: false,
+    surfaces: { chatCompletions: true, responses: true, anthropicMessages: true },
+    note: "Newer Flash on the same 1M window. Not billable on this account (429 quota_exceeded 2026-11-03), so nothing beyond the listing is measured.",
   },
   {
     id: "deepseek-v4-flash-0731",

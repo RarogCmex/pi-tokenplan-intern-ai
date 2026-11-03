@@ -29,7 +29,7 @@ const unused: ProviderStreams = {
 /** One throwing stub for both surfaces: these tests assert wiring, not streaming. */
 const unusedApis = { "openai-completions": unused, "openai-responses": unused };
 
-const LISTING = { object: "list", total_count: 10, data: CATALOG.map((e) => ({ id: e.id, object: "model" })) };
+const LISTING = { object: "list", total_count: 13, data: CATALOG.map((e) => ({ id: e.id, object: "model" })) };
 
 const stub = (status: number, body: unknown = LISTING) =>
   (async () =>
@@ -89,7 +89,7 @@ describe("resolveBaseUrl", () => {
 describe("checkKey — the free validation call", () => {
   test("reports success and the model count on a 200", async () => {
     const result = await checkKey("sk_test", DEFAULT_BASE_URL, 1000, stub(200));
-    assert.deepEqual(result, { ok: true, status: 200, models: 10 });
+    assert.deepEqual(result, { ok: true, status: 200, models: 13 });
   });
 
   test("reports a decisive rejection on 401 and 403", async () => {
@@ -155,7 +155,7 @@ describe("api key auth", () => {
     const ui = interaction("sk_test");
     await auth.login!(ui);
     const last = ui.notifications[ui.notifications.length - 1]!;
-    assert.match(last.message, /10 model/);
+    assert.match(last.message, /13 model/);
     assert.match(last.message, /nothing spent/);
   });
 
@@ -266,7 +266,7 @@ describe("buildTokenPlanProvider", () => {
       );
     }
     const responses = models.filter((m) => m.api === "openai-responses").map((m) => m.id);
-    assert.equal(responses.length, 7, `expected seven Responses-capable models, got ${responses.join(", ")}`);
+    assert.equal(responses.length, 11, `expected eleven Responses-capable models, got ${responses.join(", ")}`);
   });
 
   test("carries api-key auth with both a login and a resolve path", () => {
@@ -276,7 +276,7 @@ describe("buildTokenPlanProvider", () => {
     assert.equal(typeof provider.auth.apiKey!.resolve, "function");
   });
 
-  test("TOKENPLAN_INTERN_AI_SURFACE=chat moves all ten back to Chat Completions", () => {
+  test("TOKENPLAN_INTERN_AI_SURFACE=chat moves all thirteen back to Chat Completions", () => {
     // The escape hatch: Responses is stateless, has a 16-token output floor and
     // reports `incomplete` rather than a finish reason, so a one-env-var downgrade
     // beats a release if one of those bites.

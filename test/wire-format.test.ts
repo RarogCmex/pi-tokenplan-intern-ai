@@ -244,12 +244,12 @@ function assertNoForbidden(body: Record<string, any>, surface: string, label: st
 }
 
 describe("surface routing", () => {
-  test("seven models on Responses, three on Chat Completions, matching the measured matrix", () => {
-    assert.equal(RESPONSES_MODELS.length, 7);
-    assert.equal(CHAT_MODELS.length, 3);
+  test("eleven models on Responses, two on Chat Completions, matching the measured matrix", () => {
+    assert.equal(RESPONSES_MODELS.length, 11);
+    assert.equal(CHAT_MODELS.length, 2);
     assert.deepEqual(
       CHAT_MODELS.map((m) => m.id).sort(),
-      ["Agents-A1", "intern-s2", "qwen3.8-27b"],
+      ["intern-s2", "qwen3.8-27b"],
     );
     for (const m of ALL_MODELS) {
       assert.equal(
