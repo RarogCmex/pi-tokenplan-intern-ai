@@ -1,6 +1,6 @@
 {
   "name": "@rarogcmex/pi-tokenplan-intern-ai",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "书生·端砚 TokenPlan (Intern InkStone) provider for pi — 10 chat models, served on OpenAI Responses where the gateway supports it (7 models) and Chat Completions where it does not, 墨点 (ink-dot) pricing, no thinking control, live /v1/models overlay, and an error layer that separates the gateway's two 429s (cluster rate limit vs exhausted 墨点).",
   "type": "module",
   "license": "MIT",
