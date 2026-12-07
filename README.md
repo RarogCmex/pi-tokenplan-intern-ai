@@ -31,7 +31,7 @@ the same choice (`tokenplan-intern`).
 ## Install
 
 ```bash
-pi install /path/to/pi-tokenplan-intern-ai     # or: git+https://github.com/RarogCmex/pi-tokenplan-intern-ai
+pi install git:github.com/RarogCmex/pi-tokenplan-intern-ai@main
 /login tokenplan-intern-ai                     # or export TOKENPLAN_API_KEY=sk-…
 pi --list-models | grep tokenplan
 ```
@@ -504,7 +504,7 @@ whole run. Generation is confined to the three 0-墨点 models unless
 
 ### Verified in a real pi process
 
-Recorded 2026-10-08 on pi 1.1.0, installed with `pi install <this directory>` into
+Recorded 2026-10-08 on pi 1.1.0, installed with `pi install ./` into
 an isolated `PI_CODING_AGENT_DIR=/tmp/pi-tp` (the real `~/.pi/agent/auth.json`
 sha256 was compared before and after: unchanged). All calls on 0-墨点 models.
 
